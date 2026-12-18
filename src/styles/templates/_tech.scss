@@ -1,0 +1,37 @@
+/* Template: Tech (índigo técnico y jerarquía compacta) */
+.a4-sheet.template-tech {
+  --cv-accent: #4f46e5;
+  --cv-accent-strong: #3730a3;
+  --cv-accent-soft: #eef2ff;
+  --cv-accent-border: #c7d2fe;
+  --cv-sidebar-bg: var(--cv-accent-soft);
+  --cv-sidebar-border: var(--cv-accent-border);
+  --cv-sidebar-title: var(--cv-accent-strong);
+
+  .a4-header {
+    border-bottom: 2px dashed var(--cv-accent);
+
+    .a4-name {
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+  }
+
+  .a4-section {
+    .a4-section-title {
+      font-size: 10.5pt;
+      letter-spacing: 0.9px;
+    }
+
+    .a4-item-date {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 8pt !important;
+    }
+
+    .a4-skill-tag {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 8pt;
+      border-radius: 3px;
+    }
+  }
+}

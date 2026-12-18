@@ -1,4 +1,4 @@
-import type { CVTemplateId } from './cv_templates';
+import { getTemplateDefinition, type CVTemplateId } from './cv_templates';
 
 export type CVPersonalInfoPlacement = 'sidebar' | 'main' | 'header';
 export type CVSectionSide = 'sidebar' | 'main';
@@ -44,16 +44,6 @@ export const PERSONAL_INFO_PLACEMENTS: readonly CVPersonalInfoPlacementOption[] 
     description: 'Ancho completo sobre las dos columnas.',
   },
 ];
-
-const DEFAULT_TEMPLATE_ACCENTS: Record<CVTemplateId, string> = {
-  classic: '#2563eb',
-  minimal: '#111827',
-};
-
-const DEFAULT_TEMPLATE_SIDEBAR_BG: Record<CVTemplateId, string> = {
-  classic: '#eff6ff',
-  minimal: '#f9fafb',
-};
 
 // Sections that start on the sidebar when the CV uses two columns.
 // Personal info is handled separately through personalInfoPlacement.
@@ -146,17 +136,18 @@ export function mixHexColors(
 }
 
 export function getDefaultAccent(template: CVTemplateId): string {
-  return DEFAULT_TEMPLATE_ACCENTS[template];
+  return getTemplateDefinition(template).defaultAccent;
 }
 
 export function getEffectiveSidebarBackground(
   template: CVTemplateId,
   accentColor: string | null,
 ): string {
-  if (template === 'classic' && accentColor) {
+  const def = getTemplateDefinition(template);
+  if ('tintSidebarFromAccent' in def && def.tintSidebarFromAccent && accentColor) {
     return mixHexColors(accentColor, '#ffffff', 0.9);
   }
-  return DEFAULT_TEMPLATE_SIDEBAR_BG[template];
+  return def.defaultSidebarBg;
 }
 
 export function buildAccentVariables(accent: string): Record<string, string> {

@@ -1,0 +1,89 @@
+/* Template: Minimalista (palette neutra y tipografía serif) */
+.a4-sheet.template-minimal {
+  --cv-accent: #d1d5db;
+  --cv-accent-strong: #111827;
+  --cv-accent-soft: #f9fafb;
+  --cv-accent-border: #d1d5db;
+  --cv-sidebar-bg: #f9fafb;
+  --cv-sidebar-border: #e5e7eb;
+  --cv-sidebar-title: #111827;
+
+  font-family: Georgia, 'Times New Roman', Times, serif;
+
+  .a4-header {
+    border-bottom: 1px solid var(--cv-accent);
+
+    .a4-name {
+      color: var(--cv-accent-strong) !important;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .a4-headline {
+      color: #4b5563 !important;
+      font-style: italic;
+      font-size: 12pt;
+    }
+
+    .a4-contact-bar {
+      color: #6b7280 !important;
+    }
+
+    .a4-photo-wrapper {
+      border: 1px solid var(--cv-accent);
+      border-radius: 2px;
+
+      .a4-photo {
+        border-radius: 2px;
+      }
+    }
+  }
+
+  .a4-section {
+    .a4-section-title {
+      color: var(--cv-accent-strong) !important;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      border-bottom: 1px solid var(--cv-accent-border);
+    }
+
+    .a4-item-heading {
+      .a4-item-role {
+        color: #1f2937 !important;
+      }
+
+      .a4-item-company {
+        color: #6b7280 !important;
+      }
+
+      .a4-item-date {
+        color: #9ca3af !important;
+      }
+    }
+
+    .a4-item-desc {
+      color: #4b5563 !important;
+    }
+
+    .a4-skills-list {
+      gap: 0;
+
+      .a4-skill-tag,
+      .a4-skill-tag.a4-skill-technical,
+      .a4-skill-tag.a4-skill-soft {
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: #374151;
+        font-size: 9pt;
+
+        &:not(:last-child)::after {
+          content: '·';
+          margin: 0 6px;
+          color: #9ca3af;
+        }
+      }
+    }
+  }
+}

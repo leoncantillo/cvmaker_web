@@ -260,4 +260,146 @@ describe('Dashboard and CV Editor UI', () => {
     expect(contactInput).toHaveValue('+57 300 123 4567');
     expect(screen.getByText('+57 300 123 4567')).toBeInTheDocument();
   });
+
+  it('selects a CV template and persists it on auto-save', async () => {
+    const cv = {
+      id: 'cv-123',
+      userId: 'u-1',
+      title: 'CV Plantillas',
+      template: 'classic',
+      personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
+      sections: [
+        {
+          id: 'sec-exp',
+          type: 'experience',
+          title: 'Experiencia',
+          visible: true,
+          paginationRule: 'break',
+          items: [{ role: 'Tech Lead', company: 'Innovatech' }],
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({ cv });
+    const updateSpy = vi.spyOn(apiClient, 'updateCV').mockResolvedValue({ cv });
+
+    render(
+      <AuthProvider>
+        <HashRouter>
+          <CVEditor />
+        </HashRouter>
+      </AuthProvider>,
+    );
+
+    const classicRadio = await screen.findByRole('radio', { name: /Clásico/i });
+    expect(classicRadio).toBeChecked();
+
+    const sheet = document.querySelector('.a4-sheet');
+    expect(sheet).toHaveClass('template-classic');
+    expect(document.querySelector('.a4-sidebar')).toBeNull();
+
+    fireEvent.click(screen.getByRole('radio', { name: /Minimalista/i }));
+
+    expect(sheet).toHaveClass('template-minimal');
+    expect(sheet).not.toHaveClass('template-classic');
+    expect(screen.getByRole('radio', { name: /Minimalista/i })).toBeChecked();
+
+    await waitFor(
+      () => {
+        expect(updateSpy).toHaveBeenCalledWith(
+          'cv-123',
+          expect.objectContaining({ template: 'minimal' }),
+        );
+      },
+      { timeout: 2500 },
+    );
+  });
+
+  it('renders the two-column template with compact sections in the sidebar', async () => {
+    vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({
+      cv: {
+        id: 'cv-two-col',
+        userId: 'u-1',
+        title: 'CV Dos Columnas',
+        template: 'twocolumn',
+        personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
+        sections: [
+          {
+            id: 'sec-exp',
+            type: 'experience',
+            title: 'Experiencia',
+            visible: true,
+            paginationRule: 'break',
+            items: [{ role: 'Tech Lead', company: 'Innovatech' }],
+          },
+          {
+            id: 'sec-skills',
+            type: 'skills',
+            title: 'Habilidades',
+            visible: true,
+            paginationRule: 'break',
+            items: [{ name: 'TypeScript', category: 'technical' }],
+          },
+          {
+            id: 'sec-lang',
+            type: 'languages',
+            title: 'Idiomas',
+            visible: true,
+            paginationRule: 'break',
+            items: [{ language: 'Inglés', proficiency: 'C1' }],
+          },
+          {
+            id: 'sec-cert',
+            type: 'certifications',
+            title: 'Certificaciones',
+            visible: true,
+            paginationRule: 'break',
+            items: [{ name: 'AWS Cloud Practitioner', issuer: 'AWS' }],
+          },
+          {
+            id: 'sec-edu',
+            type: 'education',
+            title: 'Educación',
+            visible: true,
+            paginationRule: 'break',
+            items: [{ degree: 'Ingeniería de Sistemas', institution: 'Universidad Nacional' }],
+          },
+        ],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    });
+
+    render(
+      <AuthProvider>
+        <HashRouter>
+          <CVEditor />
+        </HashRouter>
+      </AuthProvider>,
+    );
+
+    const sidebar = await waitFor(() => {
+      const el = document.querySelector('.a4-sidebar');
+      expect(el).not.toBeNull();
+      return el;
+    });
+
+    const sheet = document.querySelector('.a4-sheet');
+    expect(sheet).toHaveClass('template-twocolumn');
+
+    const body = document.querySelector('.a4-body');
+    expect(body).toHaveClass('a4-body-two-col');
+
+    expect(sidebar).toHaveTextContent('Habilidades');
+    expect(sidebar).toHaveTextContent('Idiomas');
+    expect(sidebar).toHaveTextContent('Certificaciones');
+    expect(sidebar).not.toHaveTextContent('Experiencia');
+
+    const main = document.querySelector('.a4-sections');
+    expect(main).toHaveTextContent('Experiencia');
+    expect(main).toHaveTextContent('Educación');
+    expect(main).not.toHaveTextContent('Habilidades');
+  });
 });

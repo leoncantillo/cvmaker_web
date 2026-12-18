@@ -179,6 +179,179 @@
   }
 }
 
+/* Template: Minimalista (una columna, paleta neutra, serif) */
+.a4-sheet.template-minimal {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+
+  .a4-header {
+    border-bottom: 1px solid #d1d5db;
+
+    .a4-name {
+      color: #111827 !important;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .a4-headline {
+      color: #4b5563 !important;
+      font-style: italic;
+      font-size: 12pt;
+    }
+
+    .a4-contact-bar {
+      color: #6b7280 !important;
+    }
+
+    .a4-photo-wrapper {
+      border: 1px solid #d1d5db;
+      border-radius: 2px;
+
+      .a4-photo {
+        border-radius: 2px;
+      }
+    }
+  }
+
+  .a4-section {
+    .a4-section-title {
+      color: #111827 !important;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      border-bottom: 1px solid #d1d5db;
+    }
+
+    .a4-item-heading {
+      .a4-item-role {
+        color: #1f2937 !important;
+      }
+
+      .a4-item-company {
+        color: #6b7280 !important;
+      }
+
+      .a4-item-date {
+        color: #9ca3af !important;
+      }
+    }
+
+    .a4-item-desc {
+      color: #4b5563 !important;
+    }
+
+    .a4-skills-list {
+      gap: 0;
+
+      .a4-skill-tag,
+      .a4-skill-tag.a4-skill-technical,
+      .a4-skill-tag.a4-skill-soft {
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: #374151;
+        font-size: 9pt;
+
+        &:not(:last-child)::after {
+          content: '·';
+          margin: 0 6px;
+          color: #9ca3af;
+        }
+      }
+    }
+  }
+}
+
+/* Template: Dos columnas (sidebar + main) */
+.a4-sheet.template-twocolumn {
+  .a4-header {
+    border-bottom-color: #0f766e;
+
+    .a4-name {
+      color: #115e59 !important;
+    }
+
+    .a4-photo-wrapper {
+      border-color: #0f766e;
+    }
+  }
+
+  .a4-body-two-col {
+    display: grid;
+    grid-template-columns: 62mm minmax(0, 1fr);
+    gap: 7mm;
+    align-items: start;
+  }
+
+  .a4-sidebar {
+    min-width: 0;
+    padding: 4mm 3.5mm;
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
+    border-radius: 6px;
+
+    .a4-section {
+      margin-bottom: 12px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .a4-section-title {
+        color: #115e59 !important;
+        border-bottom-color: #99f6e4;
+        font-size: 10pt;
+      }
+
+      .a4-section-text,
+      .a4-item {
+        font-size: 9pt;
+      }
+
+      .a4-item-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+
+        .a4-item-role {
+          color: #134e4a !important;
+        }
+
+        .a4-item-company {
+          font-style: normal;
+        }
+
+        .a4-item-date {
+          margin-left: 0;
+        }
+      }
+
+      .a4-skills-list {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+
+        .a4-skill-tag {
+          white-space: normal;
+          text-align: left;
+        }
+      }
+    }
+  }
+
+  .a4-sections {
+    min-width: 0;
+
+    .a4-section-title {
+      color: #115e59 !important;
+      border-bottom-color: #99f6e4;
+    }
+
+    .a4-item-heading .a4-item-role {
+      color: #115e59 !important;
+    }
+  }
+}
+
 /* CV preview print overrides */
 @media print {
   .editor-split-container {
@@ -207,5 +380,20 @@
   .avoid-page-break {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+}
+
+@media print {
+  .a4-sheet.template-twocolumn {
+    .a4-body-two-col {
+      display: grid;
+      grid-template-columns: 62mm minmax(0, 1fr);
+      gap: 7mm;
+    }
+
+    .a4-sidebar {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
   }
 }

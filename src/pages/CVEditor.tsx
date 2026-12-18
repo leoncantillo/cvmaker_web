@@ -25,6 +25,8 @@ import {
 import { env } from '../config/env';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
+import '../styles/CVEditor.scss';
+import '../styles/CVPreview.scss';
 
 export default function CVEditor(): ReactElement {
   const { id } = useParams<{ id: string }>();

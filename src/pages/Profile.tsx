@@ -28,6 +28,7 @@ import type {
   ReferenceItem,
   SkillItem,
 } from '../services/api/types';
+import '../styles/Profile.scss';
 
 type SectionTab =
   | 'identity'

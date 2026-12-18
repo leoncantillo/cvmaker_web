@@ -25,9 +25,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { env } from '../config/env';
 import {
+  CV_LAYOUTS,
   CV_TEMPLATES,
+  DEFAULT_CV_LAYOUT,
   DEFAULT_CV_TEMPLATE,
-  normalizeTemplate,
+  normalizeCVDesign,
+  type CVLayoutId,
   type CVTemplateId,
 } from '../config/cv_templates';
 import { apiClient, ApiError } from '../services/api/client';
@@ -48,6 +51,7 @@ export default function CVEditor(): ReactElement {
   });
   const [sections, setSections] = useState<CVSection[]>([]);
   const [template, setTemplate] = useState<CVTemplateId>(DEFAULT_CV_TEMPLATE);
+  const [layout, setLayout] = useState<CVLayoutId>(DEFAULT_CV_LAYOUT);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -86,7 +90,9 @@ export default function CVEditor(): ReactElement {
           setTitle(res.cv.title);
           setPersonalInfo(res.cv.personalInfo || { fullName: '', email: '' });
           setSections(res.cv.sections || []);
-          setTemplate(normalizeTemplate(res.cv.template));
+          const design = normalizeCVDesign(res.cv.template, res.cv.layout);
+          setTemplate(design.template);
+          setLayout(design.layout);
         }
       } catch (err) {
         if (isMounted) {
@@ -126,6 +132,7 @@ export default function CVEditor(): ReactElement {
         await apiClient.updateCV(id, {
           title,
           template,
+          layout,
           personalInfo,
           sections,
         });
@@ -140,7 +147,7 @@ export default function CVEditor(): ReactElement {
         clearTimeout(saveTimeoutRef.current);
       }
     };
-  }, [title, template, personalInfo, sections, id, isLoading]);
+  }, [title, template, layout, personalInfo, sections, id, isLoading]);
 
   const handlePrint = (): void => {
     window.print();
@@ -229,7 +236,7 @@ export default function CVEditor(): ReactElement {
     : null;
 
   const visibleSections = sections.filter((s) => s.visible !== false);
-  const isTwoColumn = template === 'twocolumn';
+  const isTwoColumn = layout === 'two-column';
   const useSidebar = isTwoColumn && visibleSections.some((s) => SIDEBAR_SECTION_TYPES.has(s.type));
   const sidebarSections = useSidebar
     ? visibleSections.filter((s) => SIDEBAR_SECTION_TYPES.has(s.type))
@@ -438,31 +445,59 @@ export default function CVEditor(): ReactElement {
             </div>
           </div>
 
-          {/* Template Design Selector */}
+          {/* Design Selector: visual style and layout are independent */}
           <div className="editor-card">
             <h3>
               <FontAwesomeIcon icon={faPalette} />
               <span>Diseño del Currículum</span>
             </h3>
-            <div className="template-options" role="radiogroup" aria-label="Plantilla de diseño del CV">
-              {CV_TEMPLATES.map((tpl) => (
-                <label
-                  key={tpl.id}
-                  className={`template-option ${template === tpl.id ? 'active' : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="cv-template"
-                    value={tpl.id}
-                    checked={template === tpl.id}
-                    onChange={() => setTemplate(tpl.id)}
-                  />
-                  <span className="template-option-info">
-                    <span className="template-option-label">{tpl.label}</span>
-                    <span className="template-option-desc">{tpl.description}</span>
-                  </span>
-                </label>
-              ))}
+
+            <div className="design-group">
+              <h4 className="design-group-title">Estilo visual</h4>
+              <div className="template-options" role="radiogroup" aria-label="Estilo visual del CV">
+                {CV_TEMPLATES.map((tpl) => (
+                  <label
+                    key={tpl.id}
+                    className={`template-option ${template === tpl.id ? 'active' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="cv-template"
+                      value={tpl.id}
+                      checked={template === tpl.id}
+                      onChange={() => setTemplate(tpl.id)}
+                    />
+                    <span className="template-option-info">
+                      <span className="template-option-label">{tpl.label}</span>
+                      <span className="template-option-desc">{tpl.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="design-group">
+              <h4 className="design-group-title">Distribución</h4>
+              <div className="template-options" role="radiogroup" aria-label="Distribución del CV">
+                {CV_LAYOUTS.map((opt) => (
+                  <label
+                    key={opt.id}
+                    className={`template-option ${layout === opt.id ? 'active' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="cv-layout"
+                      value={opt.id}
+                      checked={layout === opt.id}
+                      onChange={() => setLayout(opt.id)}
+                    />
+                    <span className="template-option-info">
+                      <span className="template-option-label">{opt.label}</span>
+                      <span className="template-option-desc">{opt.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1099,7 +1134,10 @@ export default function CVEditor(): ReactElement {
 
         {/* Right Side: Live A4 Preview Sheet */}
         <div className="preview-panel">
-          <div className={`a4-sheet template-${template}`} id="cv-print-area">
+          <div
+            className={`a4-sheet template-${template} layout-${layout}`}
+            id="cv-print-area"
+          >
             {/* Header / Personal Info */}
             <div className="a4-header">
               <div className="a4-header-text">

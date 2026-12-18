@@ -314,8 +314,25 @@
   }
 }
 
-/* Template Design Selector in Editor Panel */
+/* CV Design Selector in Editor Panel */
 .editor-panel {
+  .design-group {
+    margin-bottom: 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .design-group-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
   .template-options {
     display: flex;
     flex-direction: column;

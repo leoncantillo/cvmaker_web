@@ -180,6 +180,7 @@ export interface CVHeader {
   id: string;
   title: string;
   template: string;
+  layout: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -189,6 +190,7 @@ export interface CV {
   userId: string;
   title: string;
   template: string;
+  layout: string;
   personalInfo: CVPersonalInfo;
   sections: CVSection[];
   createdAt: string;

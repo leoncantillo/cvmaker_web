@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactElement,
 } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -23,20 +22,16 @@ import {
   faEyeSlash,
   faFileLines,
   faTrashCan,
-  faEnvelope,
-  faPhone,
-  faLocationDot,
-  faGlobe,
   faPalette,
   faRightLeft,
   faRotateLeft,
 } from '@fortawesome/free-solid-svg-icons';
-import { env } from '../config/env';
 import {
   CV_LAYOUTS,
-  CV_TEMPLATES,
   DEFAULT_CV_LAYOUT,
   DEFAULT_CV_TEMPLATE,
+  getCategoryLabel,
+  getTemplateDefinition,
   normalizeCVDesign,
   type CVLayoutId,
   type CVTemplateId,
@@ -46,13 +41,14 @@ import {
   PERSONAL_INFO_PLACEMENTS,
   SIDEBAR_WIDTH_MAX,
   SIDEBAR_WIDTH_MIN,
-  buildCustomizationStyle,
   getDefaultAccent,
   getEffectiveSidebarBackground,
   normalizeCustomization,
   normalizeSectionSide,
   type CVDesignCustomization,
 } from '../config/cv_design';
+import CVPreviewSheet from '../components/CVPreviewSheet';
+import TemplatePickerModal from '../components/TemplatePickerModal';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
 import '../styles/CVEditor.scss';
@@ -77,6 +73,7 @@ export default function CVEditor(): ReactElement {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [openMenuIdx, setOpenMenuIdx] = useState<number | null>(null);
+  const [isTemplatePickerOpen, setIsTemplatePickerOpen] = useState<boolean>(false);
 
   const isInitialMount = useRef(true);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -268,154 +265,8 @@ export default function CVEditor(): ReactElement {
     );
   }
 
-  const photoFullUrl = personalInfo.photoUrl
-    ? `${env.apiUrl}${personalInfo.photoUrl}`
-    : null;
-
-  const visibleSections = sections.filter((s) => s.visible !== false);
   const isTwoColumn = layout === 'two-column';
-  const placement = isTwoColumn ? customization.personalInfoPlacement : 'header';
-  const sidebarSections = isTwoColumn
-    ? visibleSections.filter(
-        (s) => normalizeSectionSide(s.column, s.type) === 'sidebar',
-      )
-    : [];
-  const sidebarSectionIds = new Set(sidebarSections.map((s) => s.id));
-  const mainSections = visibleSections.filter((s) => !sidebarSectionIds.has(s.id));
-  const useSidebar =
-    isTwoColumn && (sidebarSections.length > 0 || placement === 'sidebar');
-  const sheetStyle = buildCustomizationStyle(customization) as CSSProperties;
-
-  const renderSection = (sec: CVSection, index: number): ReactElement => (
-    <div
-      key={sec.id || index}
-      className={`a4-section ${sec.paginationRule === 'avoid-break' ? 'avoid-page-break' : ''}`}
-    >
-      <h2 className="a4-section-title">{sec.title}</h2>
-
-      {/* Summary / Custom text */}
-      {(sec.type === 'summary' || sec.type === 'custom') && sec.content && (
-        <p className="a4-section-text">{sec.content}</p>
-      )}
-
-      {/* Experience items */}
-      {sec.type === 'experience' && Array.isArray(sec.items) && (
-        <div className="a4-items-container">
-          {sec.items.map((item: GenericSectionItem, i: number) => (
-            <div key={i} className="a4-item">
-              <div className="a4-item-heading">
-                <span className="a4-item-role">
-                  <strong>{item.role}</strong>
-                </span>
-                <span className="a4-item-company">{item.company}</span>
-                <span className="a4-item-date">
-                  {item.period ||
-                    (item.startDate ? `${item.startDate} - ${item.endDate || 'Actual'}` : '')}
-                </span>
-              </div>
-              {item.description && <p className="a4-item-desc">{item.description}</p>}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Education items */}
-      {sec.type === 'education' && Array.isArray(sec.items) && (
-        <div className="a4-items-container">
-          {sec.items.map((item: GenericSectionItem, i: number) => (
-            <div key={i} className="a4-item">
-              <div className="a4-item-heading">
-                <span className="a4-item-role">
-                  <strong>{item.degree}</strong>
-                </span>
-                <span className="a4-item-company">{item.institution}</span>
-                <span className="a4-item-date">
-                  {item.startDate ? `${item.startDate} - ${item.endDate || ''}` : ''}
-                </span>
-              </div>
-              {item.description && <p className="a4-item-desc">{item.description}</p>}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Skills with internal classes for technical vs soft */}
-      {sec.type === 'skills' && Array.isArray(sec.items) && (
-        <div className="a4-skills-list">
-          {sec.items.map((sk: GenericSectionItem, i: number) => {
-            const isSoft = sk.category === 'soft';
-            const categoryClass = isSoft
-              ? 'a4-skill-soft skill-soft'
-              : 'a4-skill-technical skill-technical';
-
-            return (
-              <span key={i} className={`a4-skill-tag ${categoryClass}`}>
-                {sk.name}
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Generic fallback items */}
-      {!['summary', 'custom', 'experience', 'education', 'skills'].includes(sec.type) &&
-        Array.isArray(sec.items) && (
-          <div className="a4-items-container">
-            {sec.items.map((item: GenericSectionItem, i: number) => (
-              <div key={i} className="a4-item">
-                <div className="a4-item-heading">
-                  <strong>{item.name || item.title || item.language}</strong>
-                  <span>{item.issuer || item.proficiency || item.relationship || item.company || ''}</span>
-                  <span>{item.date || item.issueDate || item.contact || ''}</span>
-                </div>
-                {item.description && <p className="a4-item-desc">{item.description}</p>}
-              </div>
-            ))}
-          </div>
-        )}
-    </div>
-  );
-
-  const renderPersonalInfo = (
-    variant: 'top' | 'sidebar' | 'main',
-  ): ReactElement => (
-    <div className={`a4-header a4-header--${variant}`}>
-      <div className="a4-header-text">
-        <h1 className="a4-name">{personalInfo.fullName || 'Tu Nombre'}</h1>
-        {personalInfo.headline && (
-          <p className="a4-headline">{personalInfo.headline}</p>
-        )}
-        <div className="a4-contact-bar">
-          {personalInfo.email && (
-            <span>
-              <FontAwesomeIcon icon={faEnvelope} /> {personalInfo.email}
-            </span>
-          )}
-          {personalInfo.phone && (
-            <span>
-              <FontAwesomeIcon icon={faPhone} /> {personalInfo.phone}
-            </span>
-          )}
-          {personalInfo.location && (
-            <span>
-              <FontAwesomeIcon icon={faLocationDot} /> {personalInfo.location}
-            </span>
-          )}
-          {Array.isArray(personalInfo.links) &&
-            personalInfo.links.map((link, i) => (
-              <span key={i}>
-                <FontAwesomeIcon icon={faGlobe} /> {link.label || link.url}
-              </span>
-            ))}
-        </div>
-      </div>
-      {photoFullUrl && (
-        <div className="a4-photo-wrapper">
-          <img src={photoFullUrl} alt="Foto CV" className="a4-photo" />
-        </div>
-      )}
-    </div>
-  );
+  const activeTemplateDef = getTemplateDefinition(template);
 
   return (
     <div className="cv-editor-layout">
@@ -536,25 +387,33 @@ export default function CVEditor(): ReactElement {
 
             <div className="design-group">
               <h4 className="design-group-title">Estilo visual</h4>
-              <div className="template-options" role="radiogroup" aria-label="Estilo visual del CV">
-                {CV_TEMPLATES.map((tpl) => (
-                  <label
-                    key={tpl.id}
-                    className={`template-option ${template === tpl.id ? 'active' : ''}`}
-                  >
-                    <input
-                      type="radio"
-                      name="cv-template"
-                      value={tpl.id}
-                      checked={template === tpl.id}
-                      onChange={() => setTemplate(tpl.id)}
+              <div className="active-template-card">
+                <div className="active-template-info">
+                  <div className="active-template-title-row">
+                    <span
+                      className="template-swatch"
+                      style={{ backgroundColor: activeTemplateDef.defaultAccent }}
+                      aria-hidden="true"
                     />
-                    <span className="template-option-info">
-                      <span className="template-option-label">{tpl.label}</span>
-                      <span className="template-option-desc">{tpl.description}</span>
+                    <strong className="active-template-label">
+                      {activeTemplateDef.label}
+                    </strong>
+                    <span className="template-category-badge">
+                      {getCategoryLabel(activeTemplateDef.category)}
                     </span>
-                  </label>
-                ))}
+                  </div>
+                  <p className="active-template-desc">
+                    {activeTemplateDef.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={() => setIsTemplatePickerOpen(true)}
+                >
+                  <FontAwesomeIcon icon={faPalette} />
+                  <span>Cambiar plantilla</span>
+                </button>
               </div>
             </div>
 
@@ -1401,30 +1260,27 @@ export default function CVEditor(): ReactElement {
 
         {/* Right Side: Live A4 Preview Sheet */}
         <div className="preview-panel">
-          <div
-            className={`a4-sheet template-${template} layout-${layout}`}
+          <CVPreviewSheet
             id="cv-print-area"
-            style={sheetStyle}
-          >
-            {/* Header / Personal Info */}
-            {placement === 'header' && renderPersonalInfo('top')}
-
-            {/* Sections */}
-            <div className={`a4-body ${useSidebar ? 'a4-body-two-col' : ''}`}>
-              {useSidebar && (
-                <aside className="a4-sidebar" aria-label="Secciones laterales">
-                  {placement === 'sidebar' && renderPersonalInfo('sidebar')}
-                  {sidebarSections.map(renderSection)}
-                </aside>
-              )}
-              <div className="a4-sections">
-                {placement === 'main' && renderPersonalInfo('main')}
-                {mainSections.map(renderSection)}
-              </div>
-            </div>
-          </div>
+            template={template}
+            layout={layout}
+            customization={customization}
+            personalInfo={personalInfo}
+            sections={sections}
+          />
         </div>
       </div>
+
+      <TemplatePickerModal
+        isOpen={isTemplatePickerOpen}
+        selectedTemplate={template}
+        layout={layout}
+        customization={customization}
+        personalInfo={personalInfo}
+        sections={sections}
+        onSelect={(nextTemplate) => setTemplate(nextTemplate)}
+        onClose={() => setIsTemplatePickerOpen(false)}
+      />
     </div>
   );
 }

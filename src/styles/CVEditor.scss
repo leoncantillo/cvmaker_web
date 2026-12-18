@@ -367,6 +367,41 @@
     gap: 0.6rem;
   }
 
+  .active-template-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+
+    .active-template-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .active-template-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .active-template-label {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .active-template-desc {
+      margin: 0.25rem 0 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+  }
+
   .design-field {
     margin-bottom: 0.85rem;
 

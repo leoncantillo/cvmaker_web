@@ -1,3 +1,5 @@
+import type { CVDesignCustomization } from '../../config/cv_design';
+
 export interface ApiErrorPayload {
   code: string;
   message: string;
@@ -172,6 +174,7 @@ export interface CVSection {
   title: string;
   visible: boolean;
   paginationRule: string;
+  column?: 'sidebar' | 'main';
   content?: string;
   items?: GenericSectionItem[];
 }
@@ -191,6 +194,7 @@ export interface CV {
   title: string;
   template: string;
   layout: string;
+  design?: CVDesignCustomization | null;
   personalInfo: CVPersonalInfo;
   sections: CVSection[];
   createdAt: string;

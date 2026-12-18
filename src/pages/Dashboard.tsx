@@ -11,6 +11,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVHeader } from '../services/api/types';
+import '../styles/Dashboard.scss';
 
 export default function Dashboard(): ReactElement {
   const [cvs, setCvs] = useState<CVHeader[]>([]);

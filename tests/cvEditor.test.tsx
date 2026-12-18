@@ -309,8 +309,12 @@ describe('Dashboard and CV Editor UI', () => {
       </AuthProvider>,
     );
 
-    const classicRadio = await screen.findByRole('radio', { name: /^Clásico/i });
-    expect(classicRadio).toBeChecked();
+    const changeTemplateBtn = await screen.findByRole('button', {
+      name: /Cambiar plantilla/i,
+    });
+    expect(document.querySelector('.active-template-label')).toHaveTextContent(
+      'Clásico',
+    );
     expect(screen.getByRole('radio', { name: /^Una columna/i })).toBeChecked();
 
     const sheet = document.querySelector('.a4-sheet');
@@ -318,13 +322,25 @@ describe('Dashboard and CV Editor UI', () => {
     expect(sheet).toHaveClass('layout-single');
     expect(document.querySelector('.a4-sidebar')).toBeNull();
 
-    fireEvent.click(screen.getByRole('radio', { name: /^Minimalista/i }));
+    fireEvent.click(changeTemplateBtn);
+    const pickerDialog = screen.getByRole('dialog', {
+      name: /Seleccionar plantilla visual/i,
+    });
+    const searchInput = pickerDialog.querySelector(
+      'input[type="search"]',
+    ) as HTMLInputElement;
+    fireEvent.change(searchInput, { target: { value: 'Minimalista' } });
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Aplicar estilo$/i }),
+    );
     fireEvent.click(screen.getByRole('radio', { name: /^Dos columnas/i }));
 
     expect(sheet).toHaveClass('template-minimal');
     expect(sheet).toHaveClass('layout-two-column');
     expect(sheet).not.toHaveClass('template-classic');
-    expect(screen.getByRole('radio', { name: /^Minimalista/i })).toBeChecked();
+    expect(document.querySelector('.active-template-label')).toHaveTextContent(
+      'Minimalista',
+    );
     expect(screen.getByRole('radio', { name: /^Dos columnas/i })).toBeChecked();
 
     const sidebar = document.querySelector('.a4-sidebar');
@@ -415,7 +431,9 @@ describe('Dashboard and CV Editor UI', () => {
     const sheet = document.querySelector('.a4-sheet');
     expect(sheet).toHaveClass('template-minimal');
     expect(sheet).toHaveClass('layout-two-column');
-    expect(screen.getByRole('radio', { name: /^Minimalista/i })).toBeChecked();
+    expect(document.querySelector('.active-template-label')).toHaveTextContent(
+      'Minimalista',
+    );
     expect(screen.getByRole('radio', { name: /^Dos columnas/i })).toBeChecked();
 
     const body = document.querySelector('.a4-body');

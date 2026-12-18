@@ -13,7 +13,14 @@ import {
 
 describe('cv_templates', () => {
   it('exposes visual styles and layouts independently', () => {
-    expect(CV_TEMPLATES.map((template) => template.id)).toEqual(['classic', 'minimal']);
+    expect(CV_TEMPLATES.map((template) => template.id)).toEqual([
+      'classic',
+      'minimal',
+      'modern',
+      'executive',
+      'creative',
+      'tech',
+    ]);
     expect(CV_LAYOUTS.map((layout) => layout.id)).toEqual(['single', 'two-column']);
     expect(DEFAULT_CV_TEMPLATE).toBe('classic');
     expect(DEFAULT_CV_LAYOUT).toBe('single');

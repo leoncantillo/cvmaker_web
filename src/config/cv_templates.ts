@@ -1,11 +1,98 @@
-export type CVTemplateId = 'classic' | 'minimal';
 export type CVLayoutId = 'single' | 'two-column';
 
-export interface CVTemplateDefinition {
-  id: CVTemplateId;
+export type CVTemplateCategory =
+  | 'profesional'
+  | 'minimalista'
+  | 'moderno'
+  | 'ejecutivo'
+  | 'creativo';
+
+export interface CVTemplateCategoryOption {
+  id: CVTemplateCategory;
   label: string;
-  description: string;
 }
+
+export const TEMPLATE_CATEGORIES: readonly CVTemplateCategoryOption[] = [
+  { id: 'profesional', label: 'Profesional' },
+  { id: 'minimalista', label: 'Minimalista' },
+  { id: 'moderno', label: 'Moderno' },
+  { id: 'ejecutivo', label: 'Ejecutivo' },
+  { id: 'creativo', label: 'Creativo' },
+];
+
+export interface CVTemplateDefinition {
+  id: string;
+  label: string;
+  category: CVTemplateCategory;
+  description: string;
+  defaultAccent: string;
+  defaultSidebarBg: string;
+  recommendedLayout: CVLayoutId;
+  tintSidebarFromAccent?: boolean;
+}
+
+export const CV_TEMPLATES = [
+  {
+    id: 'classic',
+    label: 'Clásico',
+    category: 'profesional',
+    description: 'Azul corporativo, jerarquía clara y foto circular.',
+    defaultAccent: '#2563eb',
+    defaultSidebarBg: '#eff6ff',
+    recommendedLayout: 'single',
+    tintSidebarFromAccent: true,
+  },
+  {
+    id: 'minimal',
+    label: 'Minimalista',
+    category: 'minimalista',
+    description: 'Paleta neutra, líneas finas y tipografía serif.',
+    defaultAccent: '#111827',
+    defaultSidebarBg: '#f9fafb',
+    recommendedLayout: 'single',
+  },
+  {
+    id: 'modern',
+    label: 'Moderno',
+    category: 'moderno',
+    description: 'Acento turquesa, cabecera limpia y bloques definidos.',
+    defaultAccent: '#0f766e',
+    defaultSidebarBg: '#f0fdfa',
+    recommendedLayout: 'two-column',
+    tintSidebarFromAccent: true,
+  },
+  {
+    id: 'executive',
+    label: 'Ejecutivo',
+    category: 'ejecutivo',
+    description: 'Tono pizarra sobrio con títulos editoriales de alto contraste.',
+    defaultAccent: '#1e293b',
+    defaultSidebarBg: '#f1f5f9',
+    recommendedLayout: 'single',
+  },
+  {
+    id: 'creative',
+    label: 'Creativo',
+    category: 'creativo',
+    description: 'Acento terracota expresivo y badges redondeados.',
+    defaultAccent: '#c2410c',
+    defaultSidebarBg: '#fff7ed',
+    recommendedLayout: 'two-column',
+    tintSidebarFromAccent: true,
+  },
+  {
+    id: 'tech',
+    label: 'Tech',
+    category: 'moderno',
+    description: 'Índigo técnico, diseño compacto y etiquetas de habilidades.',
+    defaultAccent: '#4f46e5',
+    defaultSidebarBg: '#eef2ff',
+    recommendedLayout: 'two-column',
+    tintSidebarFromAccent: true,
+  },
+] as const satisfies readonly CVTemplateDefinition[];
+
+export type CVTemplateId = (typeof CV_TEMPLATES)[number]['id'];
 
 export interface CVLayoutDefinition {
   id: CVLayoutId;
@@ -17,19 +104,6 @@ export interface CVDesign {
   template: CVTemplateId;
   layout: CVLayoutId;
 }
-
-export const CV_TEMPLATES: readonly CVTemplateDefinition[] = [
-  {
-    id: 'classic',
-    label: 'Clásico',
-    description: 'Azul corporativo y foto circular.',
-  },
-  {
-    id: 'minimal',
-    label: 'Minimalista',
-    description: 'Paleta neutra y tipografía serif.',
-  },
-];
 
 export const CV_LAYOUTS: readonly CVLayoutDefinition[] = [
   {
@@ -49,6 +123,22 @@ export const DEFAULT_CV_LAYOUT: CVLayoutId = 'single';
 
 // Legacy combined template value used before style and layout were split.
 const LEGACY_TWO_COLUMN_TEMPLATE = 'twocolumn';
+
+export function getTemplateDefinition(
+  value: string | null | undefined,
+): (typeof CV_TEMPLATES)[number] {
+  const normalized = normalizeTemplate(value);
+  return (
+    CV_TEMPLATES.find((template) => template.id === normalized) ??
+    CV_TEMPLATES[0]
+  );
+}
+
+export function getCategoryLabel(category: CVTemplateCategory): string {
+  return (
+    TEMPLATE_CATEGORIES.find((item) => item.id === category)?.label ?? category
+  );
+}
 
 export function normalizeTemplate(value: string | null | undefined): CVTemplateId {
   if (value === LEGACY_TWO_COLUMN_TEMPLATE) {

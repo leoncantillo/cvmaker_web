@@ -1,0 +1,34 @@
+/* Template: Creativo (terracota cálido y etiquetas expresivas) */
+.a4-sheet.template-creative {
+  --cv-accent: #c2410c;
+  --cv-accent-strong: #9a3412;
+  --cv-accent-soft: #fff7ed;
+  --cv-accent-border: #fed7aa;
+  --cv-sidebar-bg: var(--cv-accent-soft);
+  --cv-sidebar-border: var(--cv-accent-border);
+  --cv-sidebar-title: var(--cv-accent-strong);
+
+  .a4-header {
+    background: var(--cv-accent-soft);
+    padding: 12px 14px;
+    border-radius: 8px;
+    border-bottom: 2px solid var(--cv-accent);
+
+    .a4-photo-wrapper {
+      border-radius: 16px;
+    }
+  }
+
+  .a4-section {
+    .a4-section-title {
+      display: inline-block;
+      border-bottom: 2px solid var(--cv-accent);
+      padding-right: 10px;
+    }
+
+    .a4-skill-tag {
+      border-radius: 999px;
+      font-weight: 600;
+    }
+  }
+}

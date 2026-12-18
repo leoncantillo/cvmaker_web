@@ -1,0 +1,37 @@
+/* Template: Moderno (acento turquesa y bloques definidos) */
+.a4-sheet.template-modern {
+  --cv-accent: #0f766e;
+  --cv-accent-strong: #115e59;
+  --cv-accent-soft: #f0fdfa;
+  --cv-accent-border: #99f6e4;
+  --cv-sidebar-bg: var(--cv-accent-soft);
+  --cv-sidebar-border: var(--cv-accent-border);
+  --cv-sidebar-title: var(--cv-accent-strong);
+
+  .a4-header {
+    border-bottom: 3px solid var(--cv-accent);
+
+    .a4-name {
+      letter-spacing: -0.75px;
+    }
+
+    .a4-photo-wrapper {
+      border-radius: 12px;
+    }
+  }
+
+  .a4-section {
+    .a4-section-title {
+      border-bottom: none;
+      border-left: 3px solid var(--cv-accent);
+      padding-left: 8px;
+      padding-bottom: 0;
+      letter-spacing: 0.8px;
+    }
+
+    .a4-skill-tag {
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+  }
+}

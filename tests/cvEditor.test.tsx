@@ -33,6 +33,7 @@ describe('Dashboard and CV Editor UI', () => {
           id: 'cv-1',
           title: 'CV Software Engineer',
           template: 'classic',
+          layout: 'single',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -45,6 +46,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'Mi Currículum',
         template: 'classic',
+        layout: 'single',
         personalInfo: { fullName: '', email: 'test@example.com' },
         sections: [],
         createdAt: new Date().toISOString(),
@@ -64,6 +66,8 @@ describe('Dashboard and CV Editor UI', () => {
       expect(screen.getByText('CV Software Engineer')).toBeInTheDocument();
     });
 
+    expect(screen.getByText(/A4 • Clásico · Una columna/)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: '+ Crear Nuevo CV' }));
 
     await waitFor(() => {
@@ -79,6 +83,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'Mi CV Completo',
         template: 'classic',
+        layout: 'single',
         personalInfo: {
           fullName: 'Laura Gómez',
           headline: 'Full Stack Architect',
@@ -174,6 +179,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'Context Test',
         template: 'classic',
+        layout: 'single',
         personalInfo: { fullName: 'Pedro', email: 'p@test.com' },
         sections: [
           {
@@ -221,6 +227,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'CV con referencias',
         template: 'classic',
+        layout: 'single',
         personalInfo: { fullName: 'Ana', email: 'ana@example.com' },
         sections: [
           {
@@ -261,12 +268,13 @@ describe('Dashboard and CV Editor UI', () => {
     expect(screen.getByText('+57 300 123 4567')).toBeInTheDocument();
   });
 
-  it('selects a CV template and persists it on auto-save', async () => {
+  it('selects visual style and layout independently and persists both on auto-save', async () => {
     const cv = {
       id: 'cv-123',
       userId: 'u-1',
       title: 'CV Plantillas',
       template: 'classic',
+      layout: 'single',
       personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
       sections: [
         {
@@ -276,6 +284,14 @@ describe('Dashboard and CV Editor UI', () => {
           visible: true,
           paginationRule: 'break',
           items: [{ role: 'Tech Lead', company: 'Innovatech' }],
+        },
+        {
+          id: 'sec-skills',
+          type: 'skills',
+          title: 'Habilidades',
+          visible: true,
+          paginationRule: 'break',
+          items: [{ name: 'TypeScript', category: 'technical' as const }],
         },
       ],
       createdAt: new Date().toISOString(),
@@ -293,37 +309,47 @@ describe('Dashboard and CV Editor UI', () => {
       </AuthProvider>,
     );
 
-    const classicRadio = await screen.findByRole('radio', { name: /Clásico/i });
+    const classicRadio = await screen.findByRole('radio', { name: /^Clásico/i });
     expect(classicRadio).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Una columna/i })).toBeChecked();
 
     const sheet = document.querySelector('.a4-sheet');
     expect(sheet).toHaveClass('template-classic');
+    expect(sheet).toHaveClass('layout-single');
     expect(document.querySelector('.a4-sidebar')).toBeNull();
 
-    fireEvent.click(screen.getByRole('radio', { name: /Minimalista/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Minimalista/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Dos columnas/i }));
 
     expect(sheet).toHaveClass('template-minimal');
+    expect(sheet).toHaveClass('layout-two-column');
     expect(sheet).not.toHaveClass('template-classic');
-    expect(screen.getByRole('radio', { name: /Minimalista/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Minimalista/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Dos columnas/i })).toBeChecked();
+
+    const sidebar = document.querySelector('.a4-sidebar');
+    expect(sidebar).not.toBeNull();
+    expect(sidebar).toHaveTextContent('Habilidades');
 
     await waitFor(
       () => {
         expect(updateSpy).toHaveBeenCalledWith(
           'cv-123',
-          expect.objectContaining({ template: 'minimal' }),
+          expect.objectContaining({ template: 'minimal', layout: 'two-column' }),
         );
       },
       { timeout: 2500 },
     );
   });
 
-  it('renders the two-column template with compact sections in the sidebar', async () => {
+  it('renders the two-column layout independently from the selected visual style', async () => {
     vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({
       cv: {
         id: 'cv-two-col',
         userId: 'u-1',
         title: 'CV Dos Columnas',
-        template: 'twocolumn',
+        template: 'minimal',
+        layout: 'two-column',
         personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
         sections: [
           {
@@ -340,7 +366,7 @@ describe('Dashboard and CV Editor UI', () => {
             title: 'Habilidades',
             visible: true,
             paginationRule: 'break',
-            items: [{ name: 'TypeScript', category: 'technical' }],
+            items: [{ name: 'TypeScript', category: 'technical' as const }],
           },
           {
             id: 'sec-lang',
@@ -387,7 +413,10 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     const sheet = document.querySelector('.a4-sheet');
-    expect(sheet).toHaveClass('template-twocolumn');
+    expect(sheet).toHaveClass('template-minimal');
+    expect(sheet).toHaveClass('layout-two-column');
+    expect(screen.getByRole('radio', { name: /^Minimalista/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Dos columnas/i })).toBeChecked();
 
     const body = document.querySelector('.a4-body');
     expect(body).toHaveClass('a4-body-two-col');

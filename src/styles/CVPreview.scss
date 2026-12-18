@@ -22,16 +22,23 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.45;
 
-  /* Sidebar palette, overridden per visual style */
-  --cv-sidebar-bg: #eff6ff;
-  --cv-sidebar-border: #bfdbfe;
-  --cv-sidebar-title: #1e3a8a;
+  /* Accent palette, overridden by customization or visual style */
+  --cv-accent: #2563eb;
+  --cv-accent-strong: #1e3a8a;
+  --cv-accent-soft: #eff6ff;
+  --cv-accent-border: #bfdbfe;
+
+  /* Two-column layout variables */
+  --cv-sidebar-width: 35%;
+  --cv-sidebar-bg: var(--cv-accent-soft);
+  --cv-sidebar-border: var(--cv-accent-border);
+  --cv-sidebar-title: var(--cv-accent-strong);
 
   .a4-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    border-bottom: 2px solid #2563eb;
+    border-bottom: 2px solid var(--cv-accent);
     padding-bottom: 12px;
     margin-bottom: 14px;
 
@@ -39,7 +46,7 @@
       margin: 0;
       font-size: 24pt;
       font-weight: 800;
-      color: #1e3a8a !important;
+      color: var(--cv-accent-strong) !important;
       letter-spacing: -0.5px;
     }
 
@@ -69,7 +76,7 @@
       height: 75px;
       border-radius: 50%;
       overflow: hidden;
-      border: 2px solid #2563eb;
+      border: 2px solid var(--cv-accent);
       flex-shrink: 0;
       margin-left: 14px;
 
@@ -93,8 +100,8 @@
       font-size: 11pt;
       text-transform: uppercase;
       font-weight: 700;
-      color: #1e3a8a !important;
-      border-bottom: 1px solid #e5e7eb;
+      color: var(--cv-accent-strong) !important;
+      border-bottom: 1px solid var(--cv-accent-border);
       padding-bottom: 3px;
       margin: 0 0 8px 0;
       letter-spacing: 0.5px;
@@ -167,9 +174,9 @@
         /* Technical skills */
         &.a4-skill-technical,
         &.skill-technical {
-          background: #eff6ff;
-          color: #1d4ed8;
-          border-color: #bfdbfe;
+          background: var(--cv-accent-soft);
+          color: var(--cv-accent-strong);
+          border-color: var(--cv-accent-border);
         }
 
         /* Soft skills */
@@ -184,8 +191,12 @@
   }
 }
 
-/* Template: Minimalista (paleta neutra y tipografía serif) */
+/* Template: Minimalista (palette neutra y tipografía serif) */
 .a4-sheet.template-minimal {
+  --cv-accent: #d1d5db;
+  --cv-accent-strong: #111827;
+  --cv-accent-soft: #f9fafb;
+  --cv-accent-border: #d1d5db;
   --cv-sidebar-bg: #f9fafb;
   --cv-sidebar-border: #e5e7eb;
   --cv-sidebar-title: #111827;
@@ -193,10 +204,10 @@
   font-family: Georgia, 'Times New Roman', Times, serif;
 
   .a4-header {
-    border-bottom: 1px solid #d1d5db;
+    border-bottom: 1px solid var(--cv-accent);
 
     .a4-name {
-      color: #111827 !important;
+      color: var(--cv-accent-strong) !important;
       font-weight: 600;
       letter-spacing: 0;
     }
@@ -212,7 +223,7 @@
     }
 
     .a4-photo-wrapper {
-      border: 1px solid #d1d5db;
+      border: 1px solid var(--cv-accent);
       border-radius: 2px;
 
       .a4-photo {
@@ -223,10 +234,10 @@
 
   .a4-section {
     .a4-section-title {
-      color: #111827 !important;
+      color: var(--cv-accent-strong) !important;
       font-weight: 600;
       letter-spacing: 1.5px;
-      border-bottom: 1px solid #d1d5db;
+      border-bottom: 1px solid var(--cv-accent-border);
     }
 
     .a4-item-heading {
@@ -270,11 +281,58 @@
   }
 }
 
+/* Personal info placed inside the sidebar (stacked, compact) */
+.a4-sheet .a4-header.a4-header--sidebar {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 10px;
+  border-bottom: 1px solid var(--cv-sidebar-border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+
+  .a4-header-text {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .a4-name {
+    font-size: 18pt;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+
+  .a4-headline {
+    font-size: 10.5pt;
+    margin: 2px 0 6px 0;
+  }
+
+  .a4-contact-bar {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 8.5pt;
+
+    span {
+      word-break: break-word;
+    }
+  }
+
+  .a4-photo-wrapper {
+    width: 68px;
+    height: 68px;
+    margin-left: 0;
+  }
+}
+
+/* Personal info placed at the top of the main column */
+.a4-sheet .a4-header.a4-header--main {
+  margin-bottom: 14px;
+}
+
 /* Layout: Dos columnas (sidebar + main), independent from visual style */
 .a4-sheet.layout-two-column {
   .a4-body-two-col {
     display: grid;
-    grid-template-columns: 62mm minmax(0, 1fr);
+    grid-template-columns: var(--cv-sidebar-width) minmax(0, 1fr);
     gap: 7mm;
     align-items: start;
   }
@@ -371,11 +429,17 @@
   .a4-sheet.layout-two-column {
     .a4-body-two-col {
       display: grid;
-      grid-template-columns: 62mm minmax(0, 1fr);
+      grid-template-columns: var(--cv-sidebar-width) minmax(0, 1fr);
       gap: 7mm;
     }
 
     .a4-sidebar {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .a4-header--sidebar .a4-photo-wrapper,
+    .a4-header--sidebar .a4-photo {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }

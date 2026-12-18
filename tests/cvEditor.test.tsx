@@ -33,6 +33,7 @@ describe('Dashboard and CV Editor UI', () => {
           id: 'cv-1',
           title: 'CV Software Engineer',
           template: 'classic',
+          layout: 'single',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -45,6 +46,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'Mi Currículum',
         template: 'classic',
+        layout: 'single',
         personalInfo: { fullName: '', email: 'test@example.com' },
         sections: [],
         createdAt: new Date().toISOString(),
@@ -64,6 +66,8 @@ describe('Dashboard and CV Editor UI', () => {
       expect(screen.getByText('CV Software Engineer')).toBeInTheDocument();
     });
 
+    expect(screen.getByText(/A4 • Clásico · Una columna/)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: '+ Crear Nuevo CV' }));
 
     await waitFor(() => {
@@ -79,6 +83,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'Mi CV Completo',
         template: 'classic',
+        layout: 'single',
         personalInfo: {
           fullName: 'Laura Gómez',
           headline: 'Full Stack Architect',
@@ -174,6 +179,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'Context Test',
         template: 'classic',
+        layout: 'single',
         personalInfo: { fullName: 'Pedro', email: 'p@test.com' },
         sections: [
           {
@@ -221,6 +227,7 @@ describe('Dashboard and CV Editor UI', () => {
         userId: 'u-1',
         title: 'CV con referencias',
         template: 'classic',
+        layout: 'single',
         personalInfo: { fullName: 'Ana', email: 'ana@example.com' },
         sections: [
           {
@@ -261,12 +268,13 @@ describe('Dashboard and CV Editor UI', () => {
     expect(screen.getByText('+57 300 123 4567')).toBeInTheDocument();
   });
 
-  it('selects a CV template and persists it on auto-save', async () => {
+  it('selects visual style and layout independently and persists both on auto-save', async () => {
     const cv = {
       id: 'cv-123',
       userId: 'u-1',
       title: 'CV Plantillas',
       template: 'classic',
+      layout: 'single',
       personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
       sections: [
         {
@@ -276,6 +284,14 @@ describe('Dashboard and CV Editor UI', () => {
           visible: true,
           paginationRule: 'break',
           items: [{ role: 'Tech Lead', company: 'Innovatech' }],
+        },
+        {
+          id: 'sec-skills',
+          type: 'skills',
+          title: 'Habilidades',
+          visible: true,
+          paginationRule: 'break',
+          items: [{ name: 'TypeScript', category: 'technical' as const }],
         },
       ],
       createdAt: new Date().toISOString(),
@@ -293,37 +309,47 @@ describe('Dashboard and CV Editor UI', () => {
       </AuthProvider>,
     );
 
-    const classicRadio = await screen.findByRole('radio', { name: /Clásico/i });
+    const classicRadio = await screen.findByRole('radio', { name: /^Clásico/i });
     expect(classicRadio).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Una columna/i })).toBeChecked();
 
     const sheet = document.querySelector('.a4-sheet');
     expect(sheet).toHaveClass('template-classic');
+    expect(sheet).toHaveClass('layout-single');
     expect(document.querySelector('.a4-sidebar')).toBeNull();
 
-    fireEvent.click(screen.getByRole('radio', { name: /Minimalista/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Minimalista/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Dos columnas/i }));
 
     expect(sheet).toHaveClass('template-minimal');
+    expect(sheet).toHaveClass('layout-two-column');
     expect(sheet).not.toHaveClass('template-classic');
-    expect(screen.getByRole('radio', { name: /Minimalista/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Minimalista/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Dos columnas/i })).toBeChecked();
+
+    const sidebar = document.querySelector('.a4-sidebar');
+    expect(sidebar).not.toBeNull();
+    expect(sidebar).toHaveTextContent('Habilidades');
 
     await waitFor(
       () => {
         expect(updateSpy).toHaveBeenCalledWith(
           'cv-123',
-          expect.objectContaining({ template: 'minimal' }),
+          expect.objectContaining({ template: 'minimal', layout: 'two-column' }),
         );
       },
       { timeout: 2500 },
     );
   });
 
-  it('renders the two-column template with compact sections in the sidebar', async () => {
+  it('renders the two-column layout independently from the selected visual style', async () => {
     vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({
       cv: {
         id: 'cv-two-col',
         userId: 'u-1',
         title: 'CV Dos Columnas',
-        template: 'twocolumn',
+        template: 'minimal',
+        layout: 'two-column',
         personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
         sections: [
           {
@@ -340,7 +366,7 @@ describe('Dashboard and CV Editor UI', () => {
             title: 'Habilidades',
             visible: true,
             paginationRule: 'break',
-            items: [{ name: 'TypeScript', category: 'technical' }],
+            items: [{ name: 'TypeScript', category: 'technical' as const }],
           },
           {
             id: 'sec-lang',
@@ -387,19 +413,224 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     const sheet = document.querySelector('.a4-sheet');
-    expect(sheet).toHaveClass('template-twocolumn');
+    expect(sheet).toHaveClass('template-minimal');
+    expect(sheet).toHaveClass('layout-two-column');
+    expect(screen.getByRole('radio', { name: /^Minimalista/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Dos columnas/i })).toBeChecked();
 
     const body = document.querySelector('.a4-body');
     expect(body).toHaveClass('a4-body-two-col');
 
+    expect(sidebar).toHaveTextContent('Laura Gómez');
     expect(sidebar).toHaveTextContent('Habilidades');
     expect(sidebar).toHaveTextContent('Idiomas');
-    expect(sidebar).toHaveTextContent('Certificaciones');
+    expect(sidebar).not.toHaveTextContent('Certificaciones');
     expect(sidebar).not.toHaveTextContent('Experiencia');
+
+    const header = document.querySelector<HTMLElement>('.a4-header');
+    expect(header).toHaveClass('a4-header--sidebar');
+    expect(sidebar).toContainElement(header);
 
     const main = document.querySelector('.a4-sections');
     expect(main).toHaveTextContent('Experiencia');
+    expect(main).toHaveTextContent('Certificaciones');
     expect(main).toHaveTextContent('Educación');
     expect(main).not.toHaveTextContent('Habilidades');
+    expect(main).not.toHaveTextContent('Idiomas');
+    expect(main).not.toHaveTextContent('Laura Gómez');
+  });
+
+  it('moves sections between columns and personal info placement', async () => {
+    const cv = {
+      id: 'cv-columns',
+      userId: 'u-1',
+      title: 'CV Columnas',
+      template: 'classic',
+      layout: 'two-column',
+      personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
+      sections: [
+        {
+          id: 'sec-exp',
+          type: 'experience',
+          title: 'Experiencia',
+          visible: true,
+          paginationRule: 'break',
+          items: [{ role: 'Tech Lead', company: 'Innovatech' }],
+        },
+        {
+          id: 'sec-skills',
+          type: 'skills',
+          title: 'Habilidades',
+          visible: true,
+          paginationRule: 'break',
+          items: [{ name: 'TypeScript', category: 'technical' as const }],
+        },
+        {
+          id: 'sec-cert',
+          type: 'certifications',
+          title: 'Certificaciones',
+          visible: true,
+          paginationRule: 'break',
+          items: [{ name: 'AWS Cloud Practitioner', issuer: 'AWS' }],
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({ cv });
+    const updateSpy = vi.spyOn(apiClient, 'updateCV').mockResolvedValue({ cv });
+
+    render(
+      <AuthProvider>
+        <HashRouter>
+          <CVEditor />
+        </HashRouter>
+      </AuthProvider>,
+    );
+
+    await waitFor(() => {
+      expect(document.querySelector('.a4-sidebar')).toHaveTextContent('Habilidades');
+    });
+
+    // Skills start on the sidebar; move them to the main column.
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Mover Habilidades a columna principal' }),
+    );
+
+    let sidebar = document.querySelector('.a4-sidebar');
+    let main = document.querySelector('.a4-sections');
+    expect(sidebar).not.toHaveTextContent('Habilidades');
+    expect(main).toHaveTextContent('Habilidades');
+
+    // Certifications start on the main column; move them to the sidebar.
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Mover Certificaciones a columna lateral',
+      }),
+    );
+
+    sidebar = document.querySelector('.a4-sidebar');
+    main = document.querySelector('.a4-sections');
+    expect(sidebar).toHaveTextContent('Certificaciones');
+    expect(main).not.toHaveTextContent('Certificaciones');
+
+    // Personal info defaults to the sidebar, can move to the main column or top header.
+    fireEvent.click(screen.getByRole('radio', { name: 'Cabecera superior' }));
+    const sheet = document.querySelector('.a4-sheet');
+    const topHeader = document.querySelector<HTMLElement>('.a4-header--top');
+    expect(topHeader).not.toBeNull();
+    expect(sheet).toContainElement(topHeader);
+    expect(topHeader?.parentElement).toBe(sheet);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Columna principal' }));
+    const mainHeader = document.querySelector<HTMLElement>('.a4-header--main');
+    expect(mainHeader).not.toBeNull();
+    expect(document.querySelector('.a4-sections')).toContainElement(mainHeader);
+
+    await waitFor(
+      () => {
+        expect(updateSpy).toHaveBeenCalled();
+        const [calledId, payload] = updateSpy.mock.calls.at(-1) ?? [];
+        expect(calledId).toBe('cv-123');
+        const savedSections = payload?.['sections'] as
+          | Array<{ id: string; column?: string }>
+          | undefined;
+        expect(savedSections?.find((s) => s.id === 'sec-skills')?.column).toBe(
+          'main',
+        );
+        expect(savedSections?.find((s) => s.id === 'sec-cert')?.column).toBe(
+          'sidebar',
+        );
+        expect(payload?.['design']).toMatchObject({
+          personalInfoPlacement: 'main',
+        });
+      },
+      { timeout: 2500 },
+    );
+  });
+
+  it('customizes sidebar width, background and accent color', async () => {
+    const baseCv = {
+      id: 'cv-style',
+      userId: 'u-1',
+      title: 'CV Estilos',
+      template: 'classic',
+      layout: 'two-column',
+      personalInfo: { fullName: 'Laura Gómez', email: 'laura@example.com' },
+      sections: [
+        {
+          id: 'sec-skills',
+          type: 'skills',
+          title: 'Habilidades',
+          visible: true,
+          paginationRule: 'break',
+          items: [{ name: 'TypeScript', category: 'technical' as const }],
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({ cv: baseCv });
+    const updateSpy = vi
+      .spyOn(apiClient, 'updateCV')
+      .mockResolvedValue({ cv: baseCv });
+
+    render(
+      <AuthProvider>
+        <HashRouter>
+          <CVEditor />
+        </HashRouter>
+      </AuthProvider>,
+    );
+
+    const widthSlider = await screen.findByLabelText(
+      /Ancho de la columna lateral/i,
+    );
+    expect(widthSlider).toHaveValue('35');
+
+    fireEvent.change(widthSlider, { target: { value: '42' } });
+    expect(screen.getByText('42%')).toBeInTheDocument();
+
+    const accentInput = screen.getByLabelText('Color de acento');
+    fireEvent.change(accentInput, { target: { value: '#0f766e' } });
+
+    const backgroundInput = screen.getByLabelText('Color de fondo lateral');
+    fireEvent.change(backgroundInput, { target: { value: '#fef3c7' } });
+
+    const sheet = document.querySelector('.a4-sheet') as HTMLElement;
+    expect(sheet.style.getPropertyValue('--cv-sidebar-width')).toBe('42%');
+    expect(sheet.style.getPropertyValue('--cv-accent')).toBe('#0f766e');
+    expect(sheet.style.getPropertyValue('--cv-sidebar-bg')).toBe('#fef3c7');
+
+    await waitFor(
+      () => {
+        expect(updateSpy).toHaveBeenCalledWith(
+          'cv-123',
+          expect.objectContaining({
+            design: {
+              sidebarWidth: 42,
+              sidebarBackground: '#fef3c7',
+              accentColor: '#0f766e',
+              personalInfoPlacement: 'sidebar',
+            },
+          }),
+        );
+      },
+      { timeout: 2500 },
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Restablecer color de acento' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Restablecer color de fondo lateral',
+      }),
+    );
+
+    expect(sheet.style.getPropertyValue('--cv-accent')).toBe('');
+    expect(sheet.style.getPropertyValue('--cv-sidebar-bg')).toBe('');
   });
 });

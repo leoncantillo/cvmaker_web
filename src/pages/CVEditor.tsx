@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -22,20 +28,35 @@ import {
   faLocationDot,
   faGlobe,
   faPalette,
+  faRightLeft,
+  faRotateLeft,
 } from '@fortawesome/free-solid-svg-icons';
 import { env } from '../config/env';
 import {
+  CV_LAYOUTS,
   CV_TEMPLATES,
+  DEFAULT_CV_LAYOUT,
   DEFAULT_CV_TEMPLATE,
-  normalizeTemplate,
+  normalizeCVDesign,
+  type CVLayoutId,
   type CVTemplateId,
 } from '../config/cv_templates';
+import {
+  DEFAULT_CV_CUSTOMIZATION,
+  PERSONAL_INFO_PLACEMENTS,
+  SIDEBAR_WIDTH_MAX,
+  SIDEBAR_WIDTH_MIN,
+  buildCustomizationStyle,
+  getDefaultAccent,
+  getEffectiveSidebarBackground,
+  normalizeCustomization,
+  normalizeSectionSide,
+  type CVDesignCustomization,
+} from '../config/cv_design';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
 import '../styles/CVEditor.scss';
 import '../styles/CVPreview.scss';
-
-const SIDEBAR_SECTION_TYPES = new Set(['skills', 'languages', 'certifications']);
 
 export default function CVEditor(): ReactElement {
   const { id } = useParams<{ id: string }>();
@@ -48,6 +69,10 @@ export default function CVEditor(): ReactElement {
   });
   const [sections, setSections] = useState<CVSection[]>([]);
   const [template, setTemplate] = useState<CVTemplateId>(DEFAULT_CV_TEMPLATE);
+  const [layout, setLayout] = useState<CVLayoutId>(DEFAULT_CV_LAYOUT);
+  const [customization, setCustomization] = useState<CVDesignCustomization>(
+    DEFAULT_CV_CUSTOMIZATION,
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -86,7 +111,10 @@ export default function CVEditor(): ReactElement {
           setTitle(res.cv.title);
           setPersonalInfo(res.cv.personalInfo || { fullName: '', email: '' });
           setSections(res.cv.sections || []);
-          setTemplate(normalizeTemplate(res.cv.template));
+          const design = normalizeCVDesign(res.cv.template, res.cv.layout);
+          setTemplate(design.template);
+          setLayout(design.layout);
+          setCustomization(normalizeCustomization(res.cv.design));
         }
       } catch (err) {
         if (isMounted) {
@@ -126,6 +154,8 @@ export default function CVEditor(): ReactElement {
         await apiClient.updateCV(id, {
           title,
           template,
+          layout,
+          design: customization,
           personalInfo,
           sections,
         });
@@ -140,7 +170,7 @@ export default function CVEditor(): ReactElement {
         clearTimeout(saveTimeoutRef.current);
       }
     };
-  }, [title, template, personalInfo, sections, id, isLoading]);
+  }, [title, template, layout, customization, personalInfo, sections, id, isLoading]);
 
   const handlePrint = (): void => {
     window.print();
@@ -175,6 +205,20 @@ export default function CVEditor(): ReactElement {
     if (sec) {
       const nextRule = sec.paginationRule === 'avoid-break' ? 'break' : 'avoid-break';
       copy[index] = { ...sec, paginationRule: nextRule };
+      setSections(copy);
+    }
+    setOpenMenuIdx(null);
+  };
+
+  const handleToggleSectionSide = (index: number): void => {
+    const copy = [...sections];
+    const sec = copy[index];
+    if (sec) {
+      const currentSide = normalizeSectionSide(sec.column, sec.type);
+      copy[index] = {
+        ...sec,
+        column: currentSide === 'sidebar' ? 'main' : 'sidebar',
+      };
       setSections(copy);
     }
     setOpenMenuIdx(null);
@@ -229,14 +273,18 @@ export default function CVEditor(): ReactElement {
     : null;
 
   const visibleSections = sections.filter((s) => s.visible !== false);
-  const isTwoColumn = template === 'twocolumn';
-  const useSidebar = isTwoColumn && visibleSections.some((s) => SIDEBAR_SECTION_TYPES.has(s.type));
-  const sidebarSections = useSidebar
-    ? visibleSections.filter((s) => SIDEBAR_SECTION_TYPES.has(s.type))
+  const isTwoColumn = layout === 'two-column';
+  const placement = isTwoColumn ? customization.personalInfoPlacement : 'header';
+  const sidebarSections = isTwoColumn
+    ? visibleSections.filter(
+        (s) => normalizeSectionSide(s.column, s.type) === 'sidebar',
+      )
     : [];
-  const mainSections = useSidebar
-    ? visibleSections.filter((s) => !SIDEBAR_SECTION_TYPES.has(s.type))
-    : visibleSections;
+  const sidebarSectionIds = new Set(sidebarSections.map((s) => s.id));
+  const mainSections = visibleSections.filter((s) => !sidebarSectionIds.has(s.id));
+  const useSidebar =
+    isTwoColumn && (sidebarSections.length > 0 || placement === 'sidebar');
+  const sheetStyle = buildCustomizationStyle(customization) as CSSProperties;
 
   const renderSection = (sec: CVSection, index: number): ReactElement => (
     <div
@@ -325,6 +373,47 @@ export default function CVEditor(): ReactElement {
             ))}
           </div>
         )}
+    </div>
+  );
+
+  const renderPersonalInfo = (
+    variant: 'top' | 'sidebar' | 'main',
+  ): ReactElement => (
+    <div className={`a4-header a4-header--${variant}`}>
+      <div className="a4-header-text">
+        <h1 className="a4-name">{personalInfo.fullName || 'Tu Nombre'}</h1>
+        {personalInfo.headline && (
+          <p className="a4-headline">{personalInfo.headline}</p>
+        )}
+        <div className="a4-contact-bar">
+          {personalInfo.email && (
+            <span>
+              <FontAwesomeIcon icon={faEnvelope} /> {personalInfo.email}
+            </span>
+          )}
+          {personalInfo.phone && (
+            <span>
+              <FontAwesomeIcon icon={faPhone} /> {personalInfo.phone}
+            </span>
+          )}
+          {personalInfo.location && (
+            <span>
+              <FontAwesomeIcon icon={faLocationDot} /> {personalInfo.location}
+            </span>
+          )}
+          {Array.isArray(personalInfo.links) &&
+            personalInfo.links.map((link, i) => (
+              <span key={i}>
+                <FontAwesomeIcon icon={faGlobe} /> {link.label || link.url}
+              </span>
+            ))}
+        </div>
+      </div>
+      {photoFullUrl && (
+        <div className="a4-photo-wrapper">
+          <img src={photoFullUrl} alt="Foto CV" className="a4-photo" />
+        </div>
+      )}
     </div>
   );
 
@@ -438,31 +527,206 @@ export default function CVEditor(): ReactElement {
             </div>
           </div>
 
-          {/* Template Design Selector */}
+          {/* Design Selector: visual style and layout are independent */}
           <div className="editor-card">
             <h3>
               <FontAwesomeIcon icon={faPalette} />
               <span>Diseño del Currículum</span>
             </h3>
-            <div className="template-options" role="radiogroup" aria-label="Plantilla de diseño del CV">
-              {CV_TEMPLATES.map((tpl) => (
-                <label
-                  key={tpl.id}
-                  className={`template-option ${template === tpl.id ? 'active' : ''}`}
-                >
+
+            <div className="design-group">
+              <h4 className="design-group-title">Estilo visual</h4>
+              <div className="template-options" role="radiogroup" aria-label="Estilo visual del CV">
+                {CV_TEMPLATES.map((tpl) => (
+                  <label
+                    key={tpl.id}
+                    className={`template-option ${template === tpl.id ? 'active' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="cv-template"
+                      value={tpl.id}
+                      checked={template === tpl.id}
+                      onChange={() => setTemplate(tpl.id)}
+                    />
+                    <span className="template-option-info">
+                      <span className="template-option-label">{tpl.label}</span>
+                      <span className="template-option-desc">{tpl.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="design-group">
+              <h4 className="design-group-title">Distribución</h4>
+              <div className="template-options" role="radiogroup" aria-label="Distribución del CV">
+                {CV_LAYOUTS.map((opt) => (
+                  <label
+                    key={opt.id}
+                    className={`template-option ${layout === opt.id ? 'active' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="cv-layout"
+                      value={opt.id}
+                      checked={layout === opt.id}
+                      onChange={() => setLayout(opt.id)}
+                    />
+                    <span className="template-option-info">
+                      <span className="template-option-label">{opt.label}</span>
+                      <span className="template-option-desc">{opt.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="design-group">
+              <h4 className="design-group-title">Personalización</h4>
+
+              <div className="design-field">
+                <label htmlFor="cv-accent-color">Color de acento</label>
+                <div className="design-color-control">
                   <input
-                    type="radio"
-                    name="cv-template"
-                    value={tpl.id}
-                    checked={template === tpl.id}
-                    onChange={() => setTemplate(tpl.id)}
+                    id="cv-accent-color"
+                    type="color"
+                    aria-label="Color de acento"
+                    value={customization.accentColor ?? getDefaultAccent(template)}
+                    onChange={(e) =>
+                      setCustomization((prev) => ({
+                        ...prev,
+                        accentColor: e.target.value,
+                      }))
+                    }
                   />
-                  <span className="template-option-info">
-                    <span className="template-option-label">{tpl.label}</span>
-                    <span className="template-option-desc">{tpl.description}</span>
+                  <span className="design-color-value">
+                    {customization.accentColor ?? getDefaultAccent(template)}
                   </span>
-                </label>
-              ))}
+                  <button
+                    type="button"
+                    className="btn-reset-color"
+                    aria-label="Restablecer color de acento"
+                    disabled={!customization.accentColor}
+                    onClick={() =>
+                      setCustomization((prev) => ({ ...prev, accentColor: null }))
+                    }
+                  >
+                    <FontAwesomeIcon icon={faRotateLeft} />
+                    <span>Estilo</span>
+                  </button>
+                </div>
+              </div>
+
+              {isTwoColumn && (
+                <>
+                  <div className="design-field">
+                    <label htmlFor="cv-sidebar-width">
+                      Ancho de la columna lateral{' '}
+                      <strong>{customization.sidebarWidth}%</strong>
+                    </label>
+                    <input
+                      id="cv-sidebar-width"
+                      type="range"
+                      min={SIDEBAR_WIDTH_MIN}
+                      max={SIDEBAR_WIDTH_MAX}
+                      step={1}
+                      value={customization.sidebarWidth}
+                      onChange={(e) =>
+                        setCustomization((prev) => ({
+                          ...prev,
+                          sidebarWidth: Number(e.target.value),
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <div className="design-field">
+                    <label htmlFor="cv-sidebar-bg">Color de fondo lateral</label>
+                    <div className="design-color-control">
+                      <input
+                        id="cv-sidebar-bg"
+                        type="color"
+                        aria-label="Color de fondo lateral"
+                        value={
+                          customization.sidebarBackground ??
+                          getEffectiveSidebarBackground(
+                            template,
+                            customization.accentColor,
+                          )
+                        }
+                        onChange={(e) =>
+                          setCustomization((prev) => ({
+                            ...prev,
+                            sidebarBackground: e.target.value,
+                          }))
+                        }
+                      />
+                      <span className="design-color-value">
+                        {customization.sidebarBackground ??
+                          getEffectiveSidebarBackground(
+                            template,
+                            customization.accentColor,
+                          )}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-reset-color"
+                        aria-label="Restablecer color de fondo lateral"
+                        disabled={!customization.sidebarBackground}
+                        onClick={() =>
+                          setCustomization((prev) => ({
+                            ...prev,
+                            sidebarBackground: null,
+                          }))
+                        }
+                      >
+                        <FontAwesomeIcon icon={faRotateLeft} />
+                        <span>Estilo</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="design-field">
+                    <span className="design-field-label">
+                      Información personal
+                    </span>
+                    <div
+                      className="placement-options"
+                      role="radiogroup"
+                      aria-label="Ubicación de la información personal"
+                    >
+                      {PERSONAL_INFO_PLACEMENTS.map((opt) => (
+                        <label
+                          key={opt.id}
+                          className={`placement-option ${
+                            customization.personalInfoPlacement === opt.id
+                              ? 'active'
+                              : ''
+                          }`}
+                          title={opt.description}
+                        >
+                          <input
+                            type="radio"
+                            name="cv-personal-placement"
+                            value={opt.id}
+                            checked={
+                              customization.personalInfoPlacement === opt.id
+                            }
+                            onChange={() =>
+                              setCustomization((prev) => ({
+                                ...prev,
+                                personalInfoPlacement: opt.id,
+                              }))
+                            }
+                          />
+                          <span>{opt.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -529,6 +793,30 @@ export default function CVEditor(): ReactElement {
                         }
                       }}
                     />
+                    {isTwoColumn && (
+                      <button
+                        type="button"
+                        className={`btn-side-toggle side-${normalizeSectionSide(sec.column, sec.type)}`}
+                        onClick={() => handleToggleSectionSide(idx)}
+                        title={
+                          normalizeSectionSide(sec.column, sec.type) === 'sidebar'
+                            ? 'Cambiar a la columna principal'
+                            : 'Cambiar a la columna lateral'
+                        }
+                        aria-label={`Mover ${sec.title} a ${
+                          normalizeSectionSide(sec.column, sec.type) === 'sidebar'
+                            ? 'columna principal'
+                            : 'columna lateral'
+                        }`}
+                      >
+                        <FontAwesomeIcon icon={faRightLeft} />
+                        <span>
+                          {normalizeSectionSide(sec.column, sec.type) === 'sidebar'
+                            ? 'Lateral'
+                            : 'Principal'}
+                        </span>
+                      </button>
+                    )}
                     {sec.visible === false && (
                       <span className="badge-hidden" title="Sección oculta en el CV">
                         <FontAwesomeIcon icon={faEyeSlash} /> Oculta
@@ -573,6 +861,20 @@ export default function CVEditor(): ReactElement {
                               : 'Mantener junta (sin saltos)'}
                           </span>
                         </button>
+                        {isTwoColumn && (
+                          <button
+                            type="button"
+                            className="menu-item"
+                            onClick={() => handleToggleSectionSide(idx)}
+                          >
+                            <FontAwesomeIcon icon={faRightLeft} />
+                            <span>
+                              {normalizeSectionSide(sec.column, sec.type) === 'sidebar'
+                                ? 'Mover a columna principal'
+                                : 'Mover a columna lateral'}
+                            </span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="menu-item"
@@ -1099,53 +1401,24 @@ export default function CVEditor(): ReactElement {
 
         {/* Right Side: Live A4 Preview Sheet */}
         <div className="preview-panel">
-          <div className={`a4-sheet template-${template}`} id="cv-print-area">
+          <div
+            className={`a4-sheet template-${template} layout-${layout}`}
+            id="cv-print-area"
+            style={sheetStyle}
+          >
             {/* Header / Personal Info */}
-            <div className="a4-header">
-              <div className="a4-header-text">
-                <h1 className="a4-name">{personalInfo.fullName || 'Tu Nombre'}</h1>
-                {personalInfo.headline && (
-                  <p className="a4-headline">{personalInfo.headline}</p>
-                )}
-                <div className="a4-contact-bar">
-                  {personalInfo.email && (
-                    <span>
-                      <FontAwesomeIcon icon={faEnvelope} /> {personalInfo.email}
-                    </span>
-                  )}
-                  {personalInfo.phone && (
-                    <span>
-                      <FontAwesomeIcon icon={faPhone} /> {personalInfo.phone}
-                    </span>
-                  )}
-                  {personalInfo.location && (
-                    <span>
-                      <FontAwesomeIcon icon={faLocationDot} /> {personalInfo.location}
-                    </span>
-                  )}
-                  {Array.isArray(personalInfo.links) &&
-                    personalInfo.links.map((link, i) => (
-                      <span key={i}>
-                        <FontAwesomeIcon icon={faGlobe} /> {link.label || link.url}
-                      </span>
-                    ))}
-                </div>
-              </div>
-              {photoFullUrl && (
-                <div className="a4-photo-wrapper">
-                  <img src={photoFullUrl} alt="Foto CV" className="a4-photo" />
-                </div>
-              )}
-            </div>
+            {placement === 'header' && renderPersonalInfo('top')}
 
             {/* Sections */}
             <div className={`a4-body ${useSidebar ? 'a4-body-two-col' : ''}`}>
               {useSidebar && (
                 <aside className="a4-sidebar" aria-label="Secciones laterales">
+                  {placement === 'sidebar' && renderPersonalInfo('sidebar')}
                   {sidebarSections.map(renderSection)}
                 </aside>
               )}
               <div className="a4-sections">
+                {placement === 'main' && renderPersonalInfo('main')}
                 {mainSections.map(renderSection)}
               </div>
             </div>

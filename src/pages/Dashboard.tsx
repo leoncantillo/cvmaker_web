@@ -11,7 +11,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVHeader } from '../services/api/types';
-import { getTemplateLabel } from '../config/cv_templates';
+import { getLayoutLabel, getTemplateLabel } from '../config/cv_templates';
 import '../styles/Dashboard.scss';
 
 export default function Dashboard(): ReactElement {
@@ -144,7 +144,9 @@ export default function Dashboard(): ReactElement {
           {cvs.map((item) => (
             <div key={item.id} className="cv-card">
               <div className="cv-card-body">
-                <span className="cv-badge">A4 • Plantilla {getTemplateLabel(item.template)}</span>
+                <span className="cv-badge">
+                  A4 • {getTemplateLabel(item.template)} · {getLayoutLabel(item.layout)}
+                </span>
                 <h3 className="cv-card-title">{item.title}</h3>
                 <p className="cv-date">
                   Actualizado: {new Date(item.updatedAt).toLocaleDateString()} {new Date(item.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

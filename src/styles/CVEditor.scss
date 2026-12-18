@@ -142,6 +142,7 @@
       align-items: center;
       gap: 0.4rem;
       flex: 1;
+      flex-wrap: wrap;
 
       .section-title-input {
         font-weight: 600;
@@ -165,6 +166,33 @@
         display: inline-flex;
         align-items: center;
         gap: 0.25rem;
+      }
+
+      .btn-side-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.2rem 0.45rem;
+        border: 1px solid var(--color-border);
+        border-radius: 4px;
+        background: var(--surface-card);
+        color: var(--color-text-muted);
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 0.15s, color 0.15s;
+
+        &:hover {
+          border-color: var(--color-primary);
+          color: var(--color-primary);
+        }
+
+        &.side-sidebar {
+          color: var(--color-primary);
+          border-color: var(--color-primary-subtle);
+          background: var(--color-primary-subtle);
+        }
       }
     }
   }
@@ -314,12 +342,132 @@
   }
 }
 
-/* Template Design Selector in Editor Panel */
+/* CV Design Selector in Editor Panel */
 .editor-panel {
+  .design-group {
+    margin-bottom: 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .design-group-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
   .template-options {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+  }
+
+  .design-field {
+    margin-bottom: 0.85rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    label,
+    .design-field-label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    label strong {
+      color: var(--color-primary);
+      margin-left: 0.25rem;
+    }
+
+    input[type='range'] {
+      width: 100%;
+      accent-color: var(--color-primary);
+      cursor: pointer;
+    }
+  }
+
+  .design-color-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    input[type='color'] {
+      width: 44px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      background: var(--surface-card);
+      cursor: pointer;
+    }
+
+    .design-color-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+    }
+
+    .btn-reset-color {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      background: var(--surface-card);
+      color: var(--color-text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+      }
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .placement-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .placement-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    input[type='radio'] {
+      accent-color: var(--color-primary);
+      cursor: pointer;
+    }
+
+    &.active {
+      border-color: var(--color-primary);
+      background: var(--color-primary-subtle);
+    }
   }
 
   .template-option {

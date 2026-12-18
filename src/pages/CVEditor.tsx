@@ -35,6 +35,8 @@ import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/
 import '../styles/CVEditor.scss';
 import '../styles/CVPreview.scss';
 
+const SIDEBAR_SECTION_TYPES = new Set(['skills', 'languages', 'certifications']);
+
 export default function CVEditor(): ReactElement {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -225,6 +227,106 @@ export default function CVEditor(): ReactElement {
   const photoFullUrl = personalInfo.photoUrl
     ? `${env.apiUrl}${personalInfo.photoUrl}`
     : null;
+
+  const visibleSections = sections.filter((s) => s.visible !== false);
+  const isTwoColumn = template === 'twocolumn';
+  const useSidebar = isTwoColumn && visibleSections.some((s) => SIDEBAR_SECTION_TYPES.has(s.type));
+  const sidebarSections = useSidebar
+    ? visibleSections.filter((s) => SIDEBAR_SECTION_TYPES.has(s.type))
+    : [];
+  const mainSections = useSidebar
+    ? visibleSections.filter((s) => !SIDEBAR_SECTION_TYPES.has(s.type))
+    : visibleSections;
+
+  const renderSection = (sec: CVSection, index: number): ReactElement => (
+    <div
+      key={sec.id || index}
+      className={`a4-section ${sec.paginationRule === 'avoid-break' ? 'avoid-page-break' : ''}`}
+    >
+      <h2 className="a4-section-title">{sec.title}</h2>
+
+      {/* Summary / Custom text */}
+      {(sec.type === 'summary' || sec.type === 'custom') && sec.content && (
+        <p className="a4-section-text">{sec.content}</p>
+      )}
+
+      {/* Experience items */}
+      {sec.type === 'experience' && Array.isArray(sec.items) && (
+        <div className="a4-items-container">
+          {sec.items.map((item: GenericSectionItem, i: number) => (
+            <div key={i} className="a4-item">
+              <div className="a4-item-heading">
+                <span className="a4-item-role">
+                  <strong>{item.role}</strong>
+                </span>
+                <span className="a4-item-company">{item.company}</span>
+                <span className="a4-item-date">
+                  {item.period ||
+                    (item.startDate ? `${item.startDate} - ${item.endDate || 'Actual'}` : '')}
+                </span>
+              </div>
+              {item.description && <p className="a4-item-desc">{item.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Education items */}
+      {sec.type === 'education' && Array.isArray(sec.items) && (
+        <div className="a4-items-container">
+          {sec.items.map((item: GenericSectionItem, i: number) => (
+            <div key={i} className="a4-item">
+              <div className="a4-item-heading">
+                <span className="a4-item-role">
+                  <strong>{item.degree}</strong>
+                </span>
+                <span className="a4-item-company">{item.institution}</span>
+                <span className="a4-item-date">
+                  {item.startDate ? `${item.startDate} - ${item.endDate || ''}` : ''}
+                </span>
+              </div>
+              {item.description && <p className="a4-item-desc">{item.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Skills with internal classes for technical vs soft */}
+      {sec.type === 'skills' && Array.isArray(sec.items) && (
+        <div className="a4-skills-list">
+          {sec.items.map((sk: GenericSectionItem, i: number) => {
+            const isSoft = sk.category === 'soft';
+            const categoryClass = isSoft
+              ? 'a4-skill-soft skill-soft'
+              : 'a4-skill-technical skill-technical';
+
+            return (
+              <span key={i} className={`a4-skill-tag ${categoryClass}`}>
+                {sk.name}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Generic fallback items */}
+      {!['summary', 'custom', 'experience', 'education', 'skills'].includes(sec.type) &&
+        Array.isArray(sec.items) && (
+          <div className="a4-items-container">
+            {sec.items.map((item: GenericSectionItem, i: number) => (
+              <div key={i} className="a4-item">
+                <div className="a4-item-heading">
+                  <strong>{item.name || item.title || item.language}</strong>
+                  <span>{item.issuer || item.proficiency || item.relationship || item.company || ''}</span>
+                  <span>{item.date || item.issueDate || item.contact || ''}</span>
+                </div>
+                {item.description && <p className="a4-item-desc">{item.description}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+    </div>
+  );
 
   return (
     <div className="cv-editor-layout">
@@ -1037,98 +1139,15 @@ export default function CVEditor(): ReactElement {
             </div>
 
             {/* Sections */}
-            <div className="a4-sections">
-              {sections
-                .filter((s) => s.visible !== false)
-                .map((sec, secIdx) => (
-                  <div
-                    key={sec.id || secIdx}
-                    className={`a4-section ${sec.paginationRule === 'avoid-break' ? 'avoid-page-break' : ''}`}
-                  >
-                    <h2 className="a4-section-title">{sec.title}</h2>
-
-                    {/* Summary / Custom text */}
-                    {(sec.type === 'summary' || sec.type === 'custom') && sec.content && (
-                      <p className="a4-section-text">{sec.content}</p>
-                    )}
-
-                    {/* Experience items */}
-                    {sec.type === 'experience' && Array.isArray(sec.items) && (
-                      <div className="a4-items-container">
-                        {sec.items.map((item: GenericSectionItem, i: number) => (
-                          <div key={i} className="a4-item">
-                            <div className="a4-item-heading">
-                              <span className="a4-item-role">
-                                <strong>{item.role}</strong>
-                              </span>
-                              <span className="a4-item-company">{item.company}</span>
-                              <span className="a4-item-date">
-                                {item.period ||
-                                  (item.startDate ? `${item.startDate} - ${item.endDate || 'Actual'}` : '')}
-                              </span>
-                            </div>
-                            {item.description && <p className="a4-item-desc">{item.description}</p>}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Education items */}
-                    {sec.type === 'education' && Array.isArray(sec.items) && (
-                      <div className="a4-items-container">
-                        {sec.items.map((item: GenericSectionItem, i: number) => (
-                          <div key={i} className="a4-item">
-                            <div className="a4-item-heading">
-                              <span className="a4-item-role">
-                                <strong>{item.degree}</strong>
-                              </span>
-                              <span className="a4-item-company">{item.institution}</span>
-                              <span className="a4-item-date">
-                                {item.startDate ? `${item.startDate} - ${item.endDate || ''}` : ''}
-                              </span>
-                            </div>
-                            {item.description && <p className="a4-item-desc">{item.description}</p>}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Skills with internal classes for technical vs soft */}
-                    {sec.type === 'skills' && Array.isArray(sec.items) && (
-                      <div className="a4-skills-list">
-                        {sec.items.map((sk: GenericSectionItem, i: number) => {
-                          const isSoft = sk.category === 'soft';
-                          const categoryClass = isSoft
-                            ? 'a4-skill-soft skill-soft'
-                            : 'a4-skill-technical skill-technical';
-
-                          return (
-                            <span key={i} className={`a4-skill-tag ${categoryClass}`}>
-                              {sk.name}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* Generic fallback items */}
-                    {!['summary', 'custom', 'experience', 'education', 'skills'].includes(sec.type) &&
-                      Array.isArray(sec.items) && (
-                        <div className="a4-items-container">
-                          {sec.items.map((item: GenericSectionItem, i: number) => (
-                            <div key={i} className="a4-item">
-                              <div className="a4-item-heading">
-                                <strong>{item.name || item.title || item.language}</strong>
-                                <span>{item.issuer || item.proficiency || item.relationship || item.company || ''}</span>
-                                <span>{item.date || item.issueDate || item.contact || ''}</span>
-                              </div>
-                              {item.description && <p className="a4-item-desc">{item.description}</p>}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                  </div>
-                ))}
+            <div className={`a4-body ${useSidebar ? 'a4-body-two-col' : ''}`}>
+              {useSidebar && (
+                <aside className="a4-sidebar" aria-label="Secciones laterales">
+                  {sidebarSections.map(renderSection)}
+                </aside>
+              )}
+              <div className="a4-sections">
+                {mainSections.map(renderSection)}
+              </div>
             </div>
           </div>
         </div>

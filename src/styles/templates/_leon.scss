@@ -1,0 +1,210 @@
+/* Template: Ámbar Editorial (basada en Virtual-CV-Leon: barra superior dorada,
+   títulos con resaltado desplazado hacia abajo, Segoe UI y sidebar a la derecha) */
+.a4-sheet.template-leon {
+  --cv-accent: #d99b16;
+  --cv-accent-strong: #111111;
+  --cv-accent-soft: #f3dfa8;
+  --cv-accent-border: #111111;
+  --cv-sidebar-bg: #ffffff;
+  --cv-sidebar-border: transparent;
+  --cv-sidebar-title: #111111;
+
+  font-family:
+    'Segoe UI', 'Selawik', 'Noto Sans', -apple-system, BlinkMacSystemFont,
+    Roboto, Helvetica, Arial, sans-serif;
+  color: #1f2937 !important;
+
+  /* Top solid amber bar */
+  &::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 7.5mm;
+    background: var(--cv-accent);
+    margin-bottom: 9mm;
+  }
+
+  .a4-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 12px;
+
+    .a4-name {
+      font-size: 22pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #111111 !important;
+      letter-spacing: 0.2px;
+      line-height: 1.1;
+    }
+
+    .a4-headline {
+      margin: 3px 0 8px 0;
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cv-accent) !important;
+      letter-spacing: 0.3px;
+    }
+
+    .a4-contact-bar {
+      color: #1f2937 !important;
+      font-size: 9pt;
+      gap: 6px 12px;
+
+      svg {
+        color: #111111;
+      }
+    }
+
+    .a4-photo-wrapper {
+      width: 96px;
+      height: 118px;
+      border-radius: 0;
+      border: none;
+      margin-left: 14px;
+    }
+  }
+
+  .a4-header.a4-header--sidebar {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 10px;
+    align-items: center;
+
+    .a4-photo-wrapper {
+      width: 104px;
+      height: 128px;
+      margin: 0 auto 6px auto;
+    }
+
+    .a4-name {
+      font-size: 16pt;
+    }
+
+    .a4-headline {
+      font-size: 9.5pt;
+    }
+  }
+
+  /* Two-column layout: main content on the left, sidebar on the right */
+  &.layout-two-column {
+    .a4-body-two-col {
+      grid-template-columns: minmax(0, 1fr) var(--cv-sidebar-width);
+      gap: 9mm;
+    }
+
+    .a4-sections {
+      order: 1;
+    }
+
+    .a4-sidebar {
+      order: 2;
+      padding: 0;
+      background: var(--cv-sidebar-bg);
+      border: none;
+      border-radius: 0;
+
+      .a4-section {
+        .a4-section-title {
+          font-size: 12pt;
+          color: var(--cv-sidebar-title) !important;
+        }
+      }
+    }
+  }
+
+  .a4-section {
+    margin-bottom: 12px;
+
+    & + .a4-section {
+      border-top: 1px solid #111111;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    /* Intentionally misaligned marker highlight shifted below the center */
+    .a4-section-title {
+      position: relative;
+      z-index: 1;
+      text-transform: none;
+      font-size: 13pt;
+      font-weight: 700;
+      color: #111111 !important;
+      border-bottom: none;
+      padding: 0 0 3px 0;
+      margin: 0 0 10px 0;
+      letter-spacing: 0;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 0.52em;
+        background: color-mix(in srgb, var(--cv-accent) 30%, #ffffff);
+        z-index: -1;
+      }
+    }
+
+    .a4-item {
+      .a4-item-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+
+        .a4-item-role {
+          color: #111111 !important;
+          font-size: 10pt;
+        }
+
+        .a4-item-company {
+          font-style: normal;
+          font-weight: 700;
+          text-transform: uppercase;
+          color: #111111 !important;
+          font-size: 9pt;
+        }
+
+        .a4-item-date {
+          margin-left: 0;
+          color: #374151 !important;
+          font-size: 8.5pt;
+        }
+      }
+    }
+
+    .a4-skills-list {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+
+      .a4-skill-tag,
+      .a4-skill-tag.a4-skill-technical,
+      .a4-skill-tag.a4-skill-soft {
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: #1f2937;
+        font-size: 9pt;
+
+        &::before {
+          content: '•';
+          margin-right: 6px;
+          color: #111111;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+}
+
+@media print {
+  .a4-sheet.template-leon::before,
+  .a4-sheet.template-leon .a4-section-title::after {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

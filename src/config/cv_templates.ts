@@ -90,6 +90,16 @@ export const CV_TEMPLATES = [
     recommendedLayout: 'two-column',
     tintSidebarFromAccent: true,
   },
+  {
+    id: 'leon',
+    label: 'Ámbar Editorial',
+    category: 'profesional',
+    description:
+      'Barra superior dorada, títulos con resaltado desplazado y columna lateral derecha.',
+    defaultAccent: '#d99b16',
+    defaultSidebarBg: '#ffffff',
+    recommendedLayout: 'two-column',
+  },
 ] as const satisfies readonly CVTemplateDefinition[];
 
 export type CVTemplateId = (typeof CV_TEMPLATES)[number]['id'];

@@ -20,6 +20,7 @@ describe('cv_templates', () => {
       'executive',
       'creative',
       'tech',
+      'leon',
     ]);
     expect(CV_LAYOUTS.map((layout) => layout.id)).toEqual(['single', 'two-column']);
     expect(DEFAULT_CV_TEMPLATE).toBe('classic');

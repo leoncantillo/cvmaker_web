@@ -1,11 +1,6 @@
-export type CVLayoutId = 'single' | 'two-column';
+export type CVLayoutId = 'single' | 'two-column' | 'ats';
 
-export type CVTemplateCategory =
-  | 'profesional'
-  | 'minimalista'
-  | 'moderno'
-  | 'ejecutivo'
-  | 'creativo';
+export type CVTemplateCategory = 'profesional' | 'minimalista' | 'moderno';
 
 export interface CVTemplateCategoryOption {
   id: CVTemplateCategory;
@@ -16,8 +11,6 @@ export const TEMPLATE_CATEGORIES: readonly CVTemplateCategoryOption[] = [
   { id: 'profesional', label: 'Profesional' },
   { id: 'minimalista', label: 'Minimalista' },
   { id: 'moderno', label: 'Moderno' },
-  { id: 'ejecutivo', label: 'Ejecutivo' },
-  { id: 'creativo', label: 'Creativo' },
 ];
 
 export interface CVTemplateDefinition {
@@ -62,35 +55,6 @@ export const CV_TEMPLATES = [
     tintSidebarFromAccent: true,
   },
   {
-    id: 'executive',
-    label: 'Ejecutivo',
-    category: 'ejecutivo',
-    description: 'Tono pizarra sobrio con títulos editoriales de alto contraste.',
-    defaultAccent: '#1e293b',
-    defaultSidebarBg: '#f1f5f9',
-    recommendedLayout: 'single',
-  },
-  {
-    id: 'creative',
-    label: 'Creativo',
-    category: 'creativo',
-    description: 'Acento terracota expresivo y badges redondeados.',
-    defaultAccent: '#c2410c',
-    defaultSidebarBg: '#fff7ed',
-    recommendedLayout: 'two-column',
-    tintSidebarFromAccent: true,
-  },
-  {
-    id: 'tech',
-    label: 'Tech',
-    category: 'moderno',
-    description: 'Índigo técnico, diseño compacto y etiquetas de habilidades.',
-    defaultAccent: '#4f46e5',
-    defaultSidebarBg: '#eef2ff',
-    recommendedLayout: 'two-column',
-    tintSidebarFromAccent: true,
-  },
-  {
     id: 'leon',
     label: 'Ámbar Editorial',
     category: 'profesional',
@@ -125,6 +89,12 @@ export const CV_LAYOUTS: readonly CVLayoutDefinition[] = [
     id: 'two-column',
     label: 'Dos columnas',
     description: 'Columna lateral para habilidades, idiomas y certificaciones.',
+  },
+  {
+    id: 'ats',
+    label: 'ATS (Optimizado)',
+    description:
+      'Una sola columna sin foto, iconos ni elementos decorativos para lectores automáticos.',
   },
 ];
 

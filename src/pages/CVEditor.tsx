@@ -266,6 +266,7 @@ export default function CVEditor(): ReactElement {
   }
 
   const isTwoColumn = layout === 'two-column';
+  const isATS = layout === 'ats';
   const activeTemplateDef = getTemplateDefinition(template);
 
   return (
@@ -439,6 +440,13 @@ export default function CVEditor(): ReactElement {
                   </label>
                 ))}
               </div>
+              {isATS && (
+                <p className="ats-mode-notice" role="status">
+                  Modo ATS activo: una sola columna fija (no se permite cambiar a dos
+                  columnas). Se ocultan la foto, los iconos y los elementos decorativos
+                  para maximizar la lectura automática.
+                </p>
+              )}
             </div>
 
             <div className="design-group">

@@ -651,4 +651,77 @@ describe('Dashboard and CV Editor UI', () => {
     expect(sheet.style.getPropertyValue('--cv-accent')).toBe('');
     expect(sheet.style.getPropertyValue('--cv-sidebar-bg')).toBe('');
   });
+
+  it('locks editor to single column without photo or icons when ATS layout is selected', async () => {
+    const cv = {
+      id: 'cv-ats',
+      userId: 'u-1',
+      title: 'CV ATS',
+      template: 'leon',
+      layout: 'two-column',
+      personalInfo: {
+        fullName: 'Laura Gómez',
+        email: 'laura@example.com',
+        phone: '+34 600 111 222',
+        photoUrl: '/uploads/photo.png',
+      },
+      sections: [
+        {
+          id: 'sec-skills',
+          type: 'skills',
+          title: 'Habilidades',
+          visible: true,
+          paginationRule: 'avoid-break',
+          column: 'sidebar' as const,
+          items: [{ name: 'TypeScript', category: 'technical' as const }],
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({ cv });
+    const updateSpy = vi.spyOn(apiClient, 'updateCV').mockResolvedValue({ cv });
+
+    render(
+      <AuthProvider>
+        <HashRouter>
+          <CVEditor />
+        </HashRouter>
+      </AuthProvider>,
+    );
+
+    const atsRadio = await screen.findByRole('radio', { name: /^ATS/i });
+    fireEvent.click(atsRadio);
+
+    expect(atsRadio).toBeChecked();
+    const sheet = document.querySelector('.a4-sheet');
+    expect(sheet).toHaveClass('layout-ats');
+    expect(sheet).toHaveAttribute('data-ats-mode', 'strict');
+    expect(sheet?.querySelector('.a4-sidebar')).toBeNull();
+    expect(sheet?.querySelector('img')).toBeNull();
+    expect(sheet?.querySelectorAll('svg')).toHaveLength(0);
+
+    // Two-column controls are hidden in ATS mode
+    expect(
+      screen.queryByLabelText(/Ancho de la columna lateral/i),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText('Color de fondo lateral'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Mover Habilidades/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/Modo ATS activo/i);
+
+    await waitFor(
+      () => {
+        expect(updateSpy).toHaveBeenCalledWith(
+          'cv-123',
+          expect.objectContaining({ layout: 'ats', template: 'leon' }),
+        );
+      },
+      { timeout: 2500 },
+    );
+  });
 });

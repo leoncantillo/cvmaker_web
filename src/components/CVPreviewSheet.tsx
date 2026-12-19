@@ -31,6 +31,14 @@ export interface CVPreviewSheetProps {
   className?: string | undefined;
 }
 
+function normalizeExternalHref(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
 export default function CVPreviewSheet({
   template,
   layout,
@@ -51,6 +59,7 @@ export default function CVPreviewSheet({
     : null;
 
   const visibleSections = sections.filter((s) => s.visible !== false);
+  const isATS = layout === 'ats';
   const isTwoColumn = layout === 'two-column';
   const placement = isTwoColumn ? customization.personalInfoPlacement : 'header';
   const sidebarSections = isTwoColumn
@@ -64,11 +73,21 @@ export default function CVPreviewSheet({
   );
   const useSidebar =
     isTwoColumn && (sidebarSections.length > 0 || placement === 'sidebar');
-  const sheetStyle = buildCustomizationStyle(customization) as CSSProperties;
+  const effectiveCustomization: CVDesignCustomization = isATS
+    ? {
+        ...DEFAULT_CV_CUSTOMIZATION,
+        accentColor: customization.accentColor,
+        personalInfoPlacement: 'header',
+      }
+    : customization;
+  const sheetStyle = buildCustomizationStyle(
+    effectiveCustomization,
+  ) as CSSProperties;
 
   const renderSection = (sec: CVSection, index: number): ReactElement => (
-    <div
+    <section
       key={sec.id || index}
+      aria-label={sec.title}
       className={`a4-section ${sec.paginationRule === 'avoid-break' ? 'avoid-page-break' : ''}`}
     >
       <h2 className="a4-section-title">{sec.title}</h2>
@@ -82,10 +101,10 @@ export default function CVPreviewSheet({
           {sec.items.map((item: GenericSectionItem, i: number) => (
             <div key={i} className="a4-item">
               <div className="a4-item-heading">
-                <span className="a4-item-role">
-                  <strong>{item.role}</strong>
-                </span>
-                <span className="a4-item-company">{item.company}</span>
+                <h3 className="a4-item-role">{item.role}</h3>
+                {item.company && (
+                  <span className="a4-item-company">{item.company}</span>
+                )}
                 <span className="a4-item-date">
                   {item.period ||
                     (item.startDate
@@ -106,10 +125,10 @@ export default function CVPreviewSheet({
           {sec.items.map((item: GenericSectionItem, i: number) => (
             <div key={i} className="a4-item">
               <div className="a4-item-heading">
-                <span className="a4-item-role">
-                  <strong>{item.degree}</strong>
-                </span>
-                <span className="a4-item-company">{item.institution}</span>
+                <h3 className="a4-item-role">{item.degree}</h3>
+                {item.institution && (
+                  <span className="a4-item-company">{item.institution}</span>
+                )}
                 <span className="a4-item-date">
                   {item.startDate
                     ? `${item.startDate} - ${item.endDate || ''}`
@@ -125,7 +144,7 @@ export default function CVPreviewSheet({
       )}
 
       {sec.type === 'skills' && Array.isArray(sec.items) && (
-        <div className="a4-skills-list">
+        <ul className="a4-skills-list">
           {sec.items.map((sk: GenericSectionItem, i: number) => {
             const isSoft = sk.category === 'soft';
             const categoryClass = isSoft
@@ -133,12 +152,12 @@ export default function CVPreviewSheet({
               : 'a4-skill-technical skill-technical';
 
             return (
-              <span key={i} className={`a4-skill-tag ${categoryClass}`}>
+              <li key={i} className={`a4-skill-tag ${categoryClass}`}>
                 {sk.name}
-              </span>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {!['summary', 'custom', 'experience', 'education', 'skills'].includes(
@@ -149,7 +168,9 @@ export default function CVPreviewSheet({
             {sec.items.map((item: GenericSectionItem, i: number) => (
               <div key={i} className="a4-item">
                 <div className="a4-item-heading">
-                  <strong>{item.name || item.title || item.language}</strong>
+                  <h3 className="a4-item-role">
+                    {item.name || item.title || item.language}
+                  </h3>
                   <span>
                     {item.issuer ||
                       item.proficiency ||
@@ -168,13 +189,13 @@ export default function CVPreviewSheet({
             ))}
           </div>
         )}
-    </div>
+    </section>
   );
 
   const renderPersonalInfo = (
     variant: 'top' | 'sidebar' | 'main',
   ): ReactElement => (
-    <div className={`a4-header a4-header--${variant}`}>
+    <header className={`a4-header a4-header--${variant}`}>
       <div className="a4-header-text">
         <h1 className="a4-name">{personalInfo.fullName || 'Tu Nombre'}</h1>
         {personalInfo.headline && (
@@ -182,55 +203,86 @@ export default function CVPreviewSheet({
         )}
         <div className="a4-contact-bar">
           {personalInfo.email && (
-            <span>
-              <FontAwesomeIcon icon={faEnvelope} /> {personalInfo.email}
-            </span>
+            <a href={`mailto:${personalInfo.email}`} className="a4-contact-link">
+              {!isATS && <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />}{' '}
+              <span>{personalInfo.email}</span>
+            </a>
           )}
           {personalInfo.phone && (
-            <span>
-              <FontAwesomeIcon icon={faPhone} /> {personalInfo.phone}
-            </span>
+            <a
+              href={`tel:${personalInfo.phone.replace(/\s+/g, '')}`}
+              className="a4-contact-link"
+            >
+              {!isATS && <FontAwesomeIcon icon={faPhone} aria-hidden="true" />}{' '}
+              <span>{personalInfo.phone}</span>
+            </a>
           )}
           {personalInfo.location && (
             <span>
-              <FontAwesomeIcon icon={faLocationDot} /> {personalInfo.location}
+              {!isATS && (
+                <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />
+              )}{' '}
+              <span>{personalInfo.location}</span>
             </span>
           )}
           {Array.isArray(personalInfo.links) &&
             personalInfo.links.map((link, i) => (
-              <span key={i}>
-                <FontAwesomeIcon icon={faGlobe} /> {link.label || link.url}
-              </span>
+              <a
+                key={i}
+                href={normalizeExternalHref(link.url)}
+                target="_blank"
+                rel="noreferrer"
+                className="a4-contact-link"
+              >
+                {!isATS && <FontAwesomeIcon icon={faGlobe} aria-hidden="true" />}{' '}
+                <span>{link.label || link.url}</span>
+              </a>
             ))}
         </div>
       </div>
-      {photoFullUrl && (
+      {!isATS && photoFullUrl && (
         <div className="a4-photo-wrapper">
-          <img src={photoFullUrl} alt="Foto CV" className="a4-photo" />
+          <img
+            src={photoFullUrl}
+            alt={
+              personalInfo.fullName
+                ? `Foto de ${personalInfo.fullName}`
+                : 'Foto CV'
+            }
+            className="a4-photo"
+          />
         </div>
       )}
-    </div>
+    </header>
   );
 
   const classes = ['a4-sheet', `template-${template}`, `layout-${layout}`];
   if (className) classes.push(className);
 
   return (
-    <div className={classes.join(' ')} id={id} style={sheetStyle}>
+    <article
+      className={classes.join(' ')}
+      id={id}
+      style={sheetStyle}
+      data-ats-compliant="true"
+      data-ats-mode={isATS ? 'strict' : 'standard'}
+    >
       {placement === 'header' && renderPersonalInfo('top')}
 
+      {/* Main sections precede sidebar in DOM for linear ATS PDF reading order;
+          CSS Grid positions each column visually according to the template. */}
       <div className={`a4-body ${useSidebar ? 'a4-body-two-col' : ''}`}>
+        <div className="a4-sections">
+          {placement === 'main' && renderPersonalInfo('main')}
+          {mainSections.map(renderSection)}
+        </div>
         {useSidebar && (
           <aside className="a4-sidebar" aria-label="Secciones laterales">
             {placement === 'sidebar' && renderPersonalInfo('sidebar')}
             {sidebarSections.map(renderSection)}
           </aside>
         )}
-        <div className="a4-sections">
-          {placement === 'main' && renderPersonalInfo('main')}
-          {mainSections.map(renderSection)}
-        </div>
       </div>
-    </div>
+    </article>
   );
 }

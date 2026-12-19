@@ -1,0 +1,282 @@
+/* Layout: ATS (Optimizado)
+   Strict single-column variant applied to every remaining template:
+   - Standard ATS-safe fonts (Arial, Calibri, Aptos)
+   - Dark readable text, subtle accent strictly for headings and simple dividers
+   - No photo, no icons, no decorative pseudo-elements, no tinted background boxes
+   - Bold roles, institutions and dates; plain text skill lists
+*/
+.a4-sheet.layout-ats {
+  font-family: Arial, Calibri, 'Aptos', Helvetica, sans-serif !important;
+  color: #111827 !important;
+  background: #ffffff !important;
+  line-height: 1.42;
+
+  /* Strip any decorative bar / shape added by templates */
+  &::before,
+  &::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .a4-header {
+    display: block;
+    background: transparent !important;
+    padding: 0 0 10px 0 !important;
+    margin-bottom: 14px;
+    border-radius: 0 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: 1.5px solid var(--cv-accent-strong);
+
+    .a4-name {
+      margin: 0;
+      font-size: 20pt;
+      font-weight: 700;
+      color: #111827 !important;
+      letter-spacing: 0 !important;
+      text-transform: none;
+    }
+
+    .a4-headline {
+      margin: 2px 0 6px 0;
+      font-size: 11.5pt;
+      font-weight: 600;
+      font-style: normal !important;
+      color: var(--cv-accent-strong) !important;
+      text-transform: none;
+      letter-spacing: 0 !important;
+    }
+
+    .a4-contact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 9.5pt;
+      color: #374151 !important;
+
+      > *:not(:last-child)::after {
+        content: '|';
+        margin-left: 10px;
+        color: #9ca3af;
+      }
+    }
+
+    .a4-photo-wrapper {
+      display: none !important;
+    }
+  }
+
+  .a4-body,
+  .a4-body-two-col {
+    display: block !important;
+  }
+
+  .a4-sidebar {
+    display: none !important;
+  }
+
+  .a4-sections {
+    width: 100%;
+    order: 1;
+  }
+
+  .a4-section {
+    margin-bottom: 13px;
+    border-top: none !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+
+    .a4-section-title {
+      position: static !important;
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--cv-accent-strong) !important;
+      background: transparent !important;
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: 1px solid #9ca3af !important;
+      padding: 0 0 3px 0 !important;
+      margin: 0 0 8px 0;
+
+      &::before,
+      &::after {
+        content: none !important;
+        display: none !important;
+      }
+    }
+
+    .a4-section-text {
+      color: #1f2937 !important;
+      font-size: 9.5pt;
+    }
+
+    .a4-item {
+      font-size: 9.5pt;
+
+      .a4-item-heading {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-direction: row !important;
+        gap: 2px 10px;
+
+        .a4-item-role {
+          margin: 0;
+          font-size: 10pt;
+          font-weight: 700;
+          color: #111827 !important;
+        }
+
+        .a4-item-company {
+          font-style: normal !important;
+          font-weight: 700 !important;
+          text-transform: none !important;
+          color: #374151 !important;
+          font-size: 9.5pt;
+        }
+
+        .a4-item-date {
+          font-weight: 700;
+          color: #374151 !important;
+          font-size: 9pt;
+          margin-left: auto;
+        }
+      }
+
+      .a4-item-desc {
+        color: #1f2937 !important;
+        font-size: 9.5pt;
+      }
+    }
+
+    .a4-skills-list {
+      display: block !important;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+
+      .a4-skill-tag,
+      .a4-skill-tag.a4-skill-technical,
+      .a4-skill-tag.a4-skill-soft {
+        display: inline;
+        padding: 0 !important;
+        margin: 0;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        color: #1f2937 !important;
+        font-size: 9.5pt;
+        font-weight: 400;
+
+        &::before {
+          content: none !important;
+        }
+
+        &:not(:last-child)::after {
+          content: ' · ';
+          margin: 0 2px;
+          color: #6b7280;
+        }
+      }
+    }
+  }
+
+  /* Subtle per-template ATS variants (accent color + clean divider only) */
+  &.template-classic {
+    .a4-header {
+      border-bottom-color: var(--cv-accent);
+    }
+    .a4-section .a4-section-title {
+      color: var(--cv-accent-strong) !important;
+      border-bottom-color: var(--cv-accent-border) !important;
+    }
+  }
+
+  &.template-minimal {
+    .a4-header {
+      border-bottom: 1px solid #111827;
+    }
+    .a4-section .a4-section-title {
+      color: #111827 !important;
+      border-bottom-color: #d1d5db !important;
+      letter-spacing: 0.8px;
+    }
+  }
+
+  &.template-modern {
+    .a4-header {
+      border-bottom: 2px solid var(--cv-accent);
+    }
+    .a4-section .a4-section-title {
+      color: var(--cv-accent-strong) !important;
+      border-bottom-color: var(--cv-accent) !important;
+    }
+  }
+
+  &.template-leon {
+    /* Keep the signature top amber bar (purely decorative CSS, invisible to text extractors) */
+    &::before {
+      content: '' !important;
+      display: block !important;
+      width: 100%;
+      height: 7.5mm;
+      background: var(--cv-accent);
+      margin-bottom: 9mm;
+    }
+
+    .a4-header {
+      border-bottom: none;
+
+      .a4-name {
+        text-transform: uppercase;
+      }
+
+      .a4-headline {
+        color: var(--cv-accent) !important;
+      }
+    }
+
+    .a4-section {
+      & + .a4-section {
+        border-top: 1px solid #111827 !important;
+        padding-top: 12px !important;
+        margin-top: 12px !important;
+      }
+
+      /* Keep the signature offset amber highlight behind the real selectable h2 text */
+      .a4-section-title {
+        position: relative !important;
+        z-index: 1;
+        text-transform: none;
+        color: #111827 !important;
+        border-bottom: none !important;
+        padding: 0 0 3px 0 !important;
+
+        &::after {
+          content: '' !important;
+          display: block !important;
+          position: absolute;
+          left: 0.65em;
+          right: -4px;
+          top: 0.12em;
+          height: 0.62em;
+          background: color-mix(in srgb, var(--cv-accent) 30%, #ffffff);
+          z-index: -1;
+        }
+      }
+    }
+  }
+}
+
+@media print {
+  .a4-sheet.layout-ats.template-leon::before,
+  .a4-sheet.layout-ats.template-leon .a4-section-title::after {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

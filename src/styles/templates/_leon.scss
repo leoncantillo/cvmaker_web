@@ -123,7 +123,7 @@
       margin-top: 12px;
     }
 
-    /* Intentionally misaligned marker highlight shifted below the center */
+    /* Intentionally offset marker highlight behind the title, shifted up and right */
     .a4-section-title {
       position: relative;
       z-index: 1;
@@ -139,10 +139,10 @@
       &::after {
         content: '';
         position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 0.52em;
+        left: 0.65em;
+        right: -4px;
+        top: 0.12em;
+        height: 0.62em;
         background: color-mix(in srgb, var(--cv-accent) 30%, #ffffff);
         z-index: -1;
       }

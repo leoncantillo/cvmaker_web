@@ -17,12 +17,13 @@ describe('cv_templates', () => {
       'classic',
       'minimal',
       'modern',
-      'executive',
-      'creative',
-      'tech',
       'leon',
     ]);
-    expect(CV_LAYOUTS.map((layout) => layout.id)).toEqual(['single', 'two-column']);
+    expect(CV_LAYOUTS.map((layout) => layout.id)).toEqual([
+      'single',
+      'two-column',
+      'ats',
+    ]);
     expect(DEFAULT_CV_TEMPLATE).toBe('classic');
     expect(DEFAULT_CV_LAYOUT).toBe('single');
   });
@@ -34,6 +35,7 @@ describe('cv_templates', () => {
     expect(normalizeTemplate(null)).toBe('classic');
     expect(normalizeTemplate(undefined)).toBe('classic');
     expect(normalizeLayout('two-column')).toBe('two-column');
+    expect(normalizeLayout('ats')).toBe('ats');
     expect(normalizeLayout('grid')).toBe('single');
     expect(normalizeLayout(null)).toBe('single');
     expect(normalizeLayout(undefined)).toBe('single');
@@ -69,6 +71,7 @@ describe('cv_templates', () => {
     expect(getTemplateLabel('unknown')).toBe('unknown');
     expect(getLayoutLabel('single')).toBe('Una columna');
     expect(getLayoutLabel('two-column')).toBe('Dos columnas');
+    expect(getLayoutLabel('ats')).toBe('ATS (Optimizado)');
     expect(getLayoutLabel(undefined)).toBe('Una columna');
     expect(getLayoutLabel('unknown')).toBe('unknown');
   });

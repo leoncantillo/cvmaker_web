@@ -41,7 +41,11 @@ export default function CVPreviewSheet({
   className,
 }: CVPreviewSheetProps): ReactElement {
   const photoFullUrl = personalInfo.photoUrl
-    ? personalInfo.photoUrl.startsWith('http')
+    ? personalInfo.photoUrl.startsWith('http') ||
+      personalInfo.photoUrl.startsWith('data:') ||
+      personalInfo.photoUrl.startsWith('blob:') ||
+      personalInfo.photoUrl.startsWith('/assets/') ||
+      personalInfo.photoUrl.startsWith('/src/')
       ? personalInfo.photoUrl
       : `${env.apiUrl}${personalInfo.photoUrl}`
     : null;

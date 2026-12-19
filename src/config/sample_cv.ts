@@ -1,4 +1,5 @@
 import type { CVPersonalInfo, CVSection } from '../services/api/types';
+import sampleAvatar from '../assets/sample-avatar.png';
 
 export interface SampleCVData {
   personalInfo: CVPersonalInfo;
@@ -12,6 +13,7 @@ export const SAMPLE_CV_DATA: SampleCVData = {
     email: 'sofia.martinez@ejemplo.com',
     phone: '+34 612 345 678',
     location: 'Madrid, España',
+    photoUrl: sampleAvatar,
     links: [{ label: 'portfolio.dev', url: 'https://portfolio.dev' }],
   },
   sections: [

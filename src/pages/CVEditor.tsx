@@ -21,6 +21,7 @@ import {
   faEye,
   faEyeSlash,
   faFileLines,
+  faGaugeHigh,
   faTrashCan,
   faPalette,
   faRightLeft,
@@ -312,6 +313,16 @@ export default function CVEditor(): ReactElement {
               </>
             )}
           </span>
+          <button
+            type="button"
+            onClick={() => { void navigate(`/ats?cv=${id ?? ''}`); }}
+            className="btn-secondary"
+            // Leaving with a pending auto-save would lose the last changes.
+            disabled={saveStatus !== 'saved'}
+          >
+            <FontAwesomeIcon icon={faGaugeHigh} />
+            <span>Analizar ATS</span>
+          </button>
           <button
             type="button"
             onClick={handlePrint}

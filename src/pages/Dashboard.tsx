@@ -7,6 +7,7 @@ import {
   faCopy,
   faTrashCan,
   faFileLines,
+  faGaugeHigh,
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 import { apiClient, ApiError } from '../services/api/client';
@@ -160,6 +161,15 @@ export default function Dashboard(): ReactElement {
                 >
                   <FontAwesomeIcon icon={faPenToSquare} />
                   <span>Editar y Vista Previa</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { void navigate(`/ats?cv=${item.id}`); }}
+                  className="btn-secondary btn-sm"
+                  title="Analizar compatibilidad ATS"
+                >
+                  <FontAwesomeIcon icon={faGaugeHigh} />
+                  <span>Analizar ATS</span>
                 </button>
                 <button
                   type="button"

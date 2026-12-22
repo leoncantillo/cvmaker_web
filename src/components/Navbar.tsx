@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faFileLines,
   faFolderOpen,
+  faGaugeHigh,
   faUser,
   faCircleUser,
   faRightFromBracket,
@@ -44,6 +45,12 @@ function Navbar(): ReactElement {
               <Link to="/cvs">
                 <FontAwesomeIcon icon={faFolderOpen} />
                 <span>Mis CVs</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/ats">
+                <FontAwesomeIcon icon={faGaugeHigh} />
+                <span>Análisis ATS</span>
               </Link>
             </li>
             <li>

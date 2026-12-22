@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import Navbar from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
+import AtsAnalyzer from './pages/AtsAnalyzer';
 import CVEditor from './pages/CVEditor';
 import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
@@ -44,6 +45,14 @@ function App(): ReactElement {
                 element={
                   <ProtectedRoute>
                     <CVEditor />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/ats"
+                element={
+                  <ProtectedRoute>
+                    <AtsAnalyzer />
                   </ProtectedRoute>
                 }
               />

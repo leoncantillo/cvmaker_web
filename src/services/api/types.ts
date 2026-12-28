@@ -164,6 +164,7 @@ export interface GenericSectionItem {
   proficiency?: string;
   issuer?: string;
   issueDate?: string;
+  credentialUrl?: string;
   relationship?: string;
   date?: string;
   contact?: string;

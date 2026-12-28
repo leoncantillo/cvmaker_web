@@ -40,6 +40,15 @@
   textarea {
     resize: vertical;
   }
+
+  .form-hint {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+
+    &.invalid {
+      color: var(--color-danger);
+    }
+  }
 }
 
 .form-row {

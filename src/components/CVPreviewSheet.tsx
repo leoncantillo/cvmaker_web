@@ -9,6 +9,7 @@ import {
 import { env } from '../config/env';
 import RichText from './RichText';
 import { formatPeriod } from '../config/dates';
+import { toWebUrl } from '../config/links';
 import type { CVLayoutId, CVTemplateId } from '../config/cv_templates';
 import {
   DEFAULT_CV_CUSTOMIZATION,
@@ -168,28 +169,41 @@ export default function CVPreviewSheet({
       ) &&
         Array.isArray(sec.items) && (
           <div className="a4-items-container">
-            {sec.items.map((item: GenericSectionItem, i: number) => (
-              <div key={i} className="a4-item">
-                <div className="a4-item-heading">
-                  <h3 className="a4-item-role">
-                    {item.name || item.title || item.language}
-                  </h3>
-                  <span>
-                    {item.issuer ||
-                      item.proficiency ||
-                      item.relationship ||
-                      item.company ||
-                      ''}
-                  </span>
-                  <span>
-                    {item.date || item.issueDate || item.contact || ''}
-                  </span>
+            {sec.items.map((item: GenericSectionItem, i: number) => {
+              const credentialUrl = sec.type === 'certifications' ? toWebUrl(item.credentialUrl) : null;
+              return (
+                <div key={i} className="a4-item">
+                  <div className="a4-item-heading">
+                    <h3 className="a4-item-role">
+                      {item.name || item.title || item.language}
+                    </h3>
+                    <span>
+                      {item.issuer ||
+                        item.proficiency ||
+                        item.relationship ||
+                        item.company ||
+                        ''}
+                    </span>
+                    <span>
+                      {item.date || item.issueDate || item.contact || ''}
+                    </span>
+                  </div>
+                  {credentialUrl && (
+                    <a
+                      href={credentialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="a4-credential-link no-print"
+                    >
+                      Ver certificado
+                    </a>
+                  )}
+                  {item.description && (
+                    <RichText className="a4-item-desc" value={item.description} />
+                  )}
                 </div>
-                {item.description && (
-                  <RichText className="a4-item-desc" value={item.description} />
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
     </section>

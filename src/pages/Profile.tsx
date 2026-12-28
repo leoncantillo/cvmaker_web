@@ -18,7 +18,9 @@ import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
+import SkillsEditor from '../components/SkillsEditor';
 import { describePlan } from '../config/plans';
+import { sortSkills } from '../config/skills';
 import { env } from '../config/env';
 import { useAuth } from '../context/useAuth';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
@@ -120,7 +122,7 @@ export default function ProfilePage(): ReactElement {
             experiences: p.experiences || [],
             educations: p.educations || [],
             certifications: p.certifications || [],
-            skills: p.skills || [],
+            skills: sortSkills(p.skills || []),
             languages: p.languages || [],
             projects: p.projects || [],
             achievements: p.achievements || [],
@@ -699,64 +701,11 @@ export default function ProfilePage(): ReactElement {
         {activeTab === 'skills' && (
           <div className="tab-pane">
             <h3>Habilidades Técnicas y Blandas</h3>
-            <div className="skills-grid">
-              {skills.map((skill, idx) => (
-                <div key={skill.id || idx} className="skill-pill">
-                  <input
-                    type="text"
-                    value={skill.name}
-                    onChange={(e) => {
-                      const copy = [...skills];
-                      const item = copy[idx];
-                      if (item) {
-                        copy[idx] = { ...item, name: e.target.value };
-                        setSkills(copy);
-                      }
-                    }}
-                    placeholder="Habilidad"
-                  />
-                  <select
-                    value={skill.category}
-                    onChange={(e) => {
-                      const copy = [...skills];
-                      const item = copy[idx];
-                      if (item) {
-                        copy[idx] = {
-                          ...item,
-                          category: e.target.value as 'technical' | 'soft',
-                        };
-                        setSkills(copy);
-                      }
-                    }}
-                  >
-                    <option value="technical">Técnica</option>
-                    <option value="soft">Blanda</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => setSkills(skills.filter((_, i) => i !== idx))}
-                    className="btn-remove-compact"
-                    title="Eliminar habilidad"
-                    aria-label="Eliminar habilidad"
-                  >
-                    <FontAwesomeIcon icon={faTrashCan} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                setSkills([
-                  ...skills,
-                  { id: `sk-${Date.now()}`, name: '', category: 'technical', level: 'Intermedio' },
-                ])
-              }
-              className="btn-secondary"
-            >
-              <FontAwesomeIcon icon={faPlus} />
-              <span>Añadir Habilidad</span>
-            </button>
+            <SkillsEditor<SkillItem>
+              skills={skills}
+              createSkill={(category) => ({ id: `sk-${Date.now()}`, name: '', category, level: 'Intermedio' })}
+              onChange={setSkills}
+            />
           </div>
         )}
 

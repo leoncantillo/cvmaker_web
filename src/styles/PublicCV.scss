@@ -211,6 +211,13 @@
   margin-top: 0.75rem;
 }
 
+.public-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  align-items: start;
+  gap: 1.25rem 2rem;
+}
+
 .public-chips {
   display: flex;
   flex-wrap: wrap;

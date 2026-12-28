@@ -219,6 +219,14 @@
       }
     }
 
+    /* Technical and soft skills side by side, or one above the other where there is no room */
+    .a4-skill-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(70mm, 100%), 1fr));
+      align-items: start;
+      gap: 14px 6mm;
+    }
+
     /* Skills Pill list in A4 Sheet with technical vs soft classes */
     .a4-skills-list {
       display: flex;

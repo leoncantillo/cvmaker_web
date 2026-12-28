@@ -229,6 +229,8 @@ export interface PublicCV {
   design?: CVDesignCustomization | null;
   /** Contact details are requested apart, when the visitor asks for them. */
   hasContact: boolean;
+  /** Pages of premium accounts carry no ads. */
+  showAds: boolean;
   personalInfo: Pick<Partial<CVPersonalInfo>, 'fullName' | 'headline' | 'location' | 'photoUrl' | 'links'>;
   sections: Pick<CVSection, 'id' | 'type' | 'title' | 'content' | 'items'>[];
 }
@@ -237,6 +239,20 @@ export interface PublicContact {
   email?: string;
   phone?: string;
   references: { name: string; contact: string }[];
+}
+
+/** Progress of the ads needed to download a CV. */
+export interface PdfDownload {
+  /** null when no ads are needed */
+  id: string | null;
+  adsRequired: number;
+  adsViewed: number;
+  /** Seconds left to open the PDF; 0 while ads are missing. */
+  openSeconds: number;
+}
+
+export interface PdfDownloadResponse {
+  download: PdfDownload;
 }
 
 export interface CVSavedResponse {

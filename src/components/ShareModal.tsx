@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement }
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare, faCopy, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { publicPageUrl, readPublication } from '../config/publication';
+import { hasPageAds } from '../config/ads';
 import { FREE_ACCOUNT_DAYS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { apiClient, ApiError } from '../services/api/client';
@@ -148,7 +149,7 @@ export default function ShareModal({ cvId, publication, onChange, onClose }: Sha
           {user && !user.plan.isPremium && (
             <p>
               Con la cuenta gratis, tu página y tu CV se borran tras {FREE_ACCOUNT_DAYS} días sin que entres ni
-              reciban visitas.
+              reciban visitas.{hasPageAds && ' La página mostrará anuncios; con premium, no.'}
             </p>
           )}
 

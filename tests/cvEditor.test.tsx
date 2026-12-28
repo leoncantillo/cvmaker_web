@@ -177,7 +177,7 @@ describe('Dashboard and CV Editor UI', () => {
     }
 
     // Check Print button exists
-    expect(screen.getByRole('button', { name: /imprimir \/ guardar pdf/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Descargar PDF' })).toBeInTheDocument();
   });
 
   it('edits the location of an education item', async () => {

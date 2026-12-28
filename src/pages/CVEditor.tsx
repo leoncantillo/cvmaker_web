@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -52,6 +53,7 @@ import {
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
 import AccountRequiredModal from '../components/AccountRequiredModal';
 import CVPreviewSheet from '../components/CVPreviewSheet';
+import DownloadModal from '../components/DownloadModal';
 import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import MaximizeButton from '../components/MaximizeButton';
@@ -62,8 +64,10 @@ import RichTextEditor from '../components/RichTextEditor';
 import TemplatePickerModal from '../components/TemplatePickerModal';
 import { DEFAULT_PUBLICATION, readPublication } from '../config/publication';
 import { readLanguage } from '../config/languages';
+import { useAuth } from '../context/useAuth';
 import { useCVStore } from '../context/useCVStore';
 import { ApiError } from '../services/api/client';
+import { allowPrinting, revokePrinting } from '../services/printPermission';
 import { downloadCopy } from '../services/cvCopy';
 import { GUEST_CV_DAYS } from '../services/guestCv';
 import type { CVPersonalInfo, CVPublication, CVSection, GenericSectionItem } from '../services/api/types';
@@ -72,6 +76,8 @@ import '../styles/CVPreview.scss';
 
 const PERSONAL_INFO_BLOCK = 'personal-info';
 const DESIGN_BLOCK = 'design';
+
+const PREMIUM_PRINT_SECONDS = 600;
 
 const AUTO_SAVE_DELAY_MS = 3000;
 /** Saving in the browser costs nothing, so it does not need to wait as long. */
@@ -84,6 +90,7 @@ export default function CVEditor(): ReactElement {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { store, isGuest } = useCVStore();
+  const { user } = useAuth();
 
   const [title, setTitle] = useState<string>('');
   const [personalInfo, setPersonalInfo] = useState<CVPersonalInfo>({
@@ -106,6 +113,7 @@ export default function CVEditor(): ReactElement {
 
   const [publication, setPublication] = useState<CVPublication>(DEFAULT_PUBLICATION);
   const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
+  const [isDownloadOpen, setIsDownloadOpen] = useState<boolean>(false);
 
   /** Content last sent to be saved; null until the CV is loaded. */
   const sentSnapshotRef = useRef<string | null>(null);
@@ -248,9 +256,21 @@ export default function CVEditor(): ReactElement {
     };
   }, [isGuest]);
 
-  const handlePrint = (): void => {
+  const openPdf = (seconds: number): void => {
+    setIsDownloadOpen(false);
+    allowPrinting(seconds);
     window.print();
   };
+
+  const handleDownload = (): void => {
+    if (user?.plan.isPremium) openPdf(PREMIUM_PRINT_SECONDS);
+    else setIsDownloadOpen(true);
+  };
+
+  // The permission is only for this CV
+  useEffect(() => revokePrinting, [id]);
+
+  const closeDownload = useCallback((): void => setIsDownloadOpen(false), []);
 
   const handleMoveSection = (index: number, direction: 'up' | 'down'): void => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
@@ -411,11 +431,11 @@ export default function CVEditor(): ReactElement {
           </button>
           <button
             type="button"
-            onClick={handlePrint}
+            onClick={handleDownload}
             className="btn-primary btn-print"
           >
             <FontAwesomeIcon icon={faPrint} />
-            <span>Imprimir / Guardar PDF (A4)</span>
+            <span>Descargar PDF</span>
           </button>
         </div>
       </header>
@@ -1521,6 +1541,18 @@ export default function CVEditor(): ReactElement {
           />
         </div>
       </div>
+
+      {isDownloadOpen && (
+        <DownloadModal
+          cvId={isGuest ? undefined : id}
+          onReady={openPdf}
+          onShare={() => {
+            setIsDownloadOpen(false);
+            setIsShareOpen(true);
+          }}
+          onClose={closeDownload}
+        />
+      )}
 
       {isShareOpen && isGuest && <AccountRequiredModal onClose={() => setIsShareOpen(false)} />}
 

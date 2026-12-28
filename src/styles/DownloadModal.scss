@@ -1,0 +1,60 @@
+.download-modal {
+  max-width: 480px;
+}
+
+.download-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.download-modal .download-intro {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.download-steps {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--color-border);
+    border-radius: 50%;
+    font-weight: 700;
+  }
+
+  .is-done {
+    border-color: #047857;
+    background: #047857;
+    color: #ffffff;
+  }
+}
+
+.download-alternative {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}

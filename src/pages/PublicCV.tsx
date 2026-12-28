@@ -15,6 +15,8 @@ import { formatPeriod } from '../config/dates';
 import { readLanguage } from '../config/languages';
 import { toWebUrl } from '../config/links';
 import { resolvePhotoUrl } from '../config/photos';
+import PublicAds from '../components/PublicAds';
+import { hasPageAds } from '../config/ads';
 import { useCopyProtection } from '../context/useCopyProtection';
 import { apiClient, ApiError } from '../services/api/client';
 import type { GenericSectionItem, PublicContact, PublicCV } from '../services/api/types';
@@ -117,6 +119,7 @@ function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement
   const [contact, setContact] = useState<PublicContact | null>(null);
   const [contactStatus, setContactStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const { email, phone } = contact ?? {};
+  const hasAds = cv.showAds && hasPageAds;
 
   const showContact = async (): Promise<void> => {
     setContactStatus('loading');
@@ -138,58 +141,57 @@ function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement
   } as CSSProperties;
 
   return (
-    <>
-      <p className="public-print-notice">Este currículum solo se puede ver en línea.</p>
-      <div className="public-cv" style={style}>
-        <header className={`public-hero ${needsDarkText(accent) ? 'public-hero--light' : ''}`}>
-          <div className="public-hero-inner">
-            <div>
-              <h1>{fullName || 'Currículum'}</h1>
-              {headline && <p className="public-headline">{headline}</p>}
-              {location && (
-                <p className="public-location">
-                  <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" /> {location}
-                </p>
+    <div className="public-cv" style={style}>
+      <header className={`public-hero ${needsDarkText(accent) ? 'public-hero--light' : ''}`}>
+        <div className="public-hero-inner">
+          <div>
+            <h1>{fullName || 'Currículum'}</h1>
+            {headline && <p className="public-headline">{headline}</p>}
+            {location && (
+              <p className="public-location">
+                <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" /> {location}
+              </p>
+            )}
+            <div className="public-contact">
+              {cv.hasContact && !contact && (
+                <button
+                  type="button"
+                  className="public-cta"
+                  disabled={contactStatus === 'loading'}
+                  onClick={() => { void showContact(); }}
+                >
+                  <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />{' '}
+                  {contactStatus === 'loading' ? 'Cargando...' : 'Ver contacto'}
+                </button>
               )}
-              <div className="public-contact">
-                {cv.hasContact && !contact && (
-                  <button
-                    type="button"
-                    className="public-cta"
-                    disabled={contactStatus === 'loading'}
-                    onClick={() => { void showContact(); }}
-                  >
-                    <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />{' '}
-                    {contactStatus === 'loading' ? 'Cargando...' : 'Ver contacto'}
-                  </button>
-                )}
-                {email && (
-                  <a className="public-cta" href={`mailto:${email}`}>
-                    <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /> {email}
-                  </a>
-                )}
-                {phone && (
-                  <a href={`tel:${phone.replace(/\s+/g, '')}`}>
-                    <FontAwesomeIcon icon={faPhone} aria-hidden="true" /> {phone}
-                  </a>
-                )}
-                {links.map((link, i) => {
-                  const url = toWebUrl(link.url);
-                  return url && (
-                    <a key={i} href={url} target="_blank" rel="noreferrer">{link.label || link.url}</a>
-                  );
-                })}
-              </div>
-              {contactStatus === 'error' && (
-                <p className="public-contact-error" role="alert">
-                  No se pudo cargar el contacto. Inténtalo de nuevo en unos minutos.
-                </p>
+              {email && (
+                <a className="public-cta" href={`mailto:${email}`}>
+                  <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /> {email}
+                </a>
               )}
+              {phone && (
+                <a href={`tel:${phone.replace(/\s+/g, '')}`}>
+                  <FontAwesomeIcon icon={faPhone} aria-hidden="true" /> {phone}
+                </a>
+              )}
+              {links.map((link, i) => {
+                const url = toWebUrl(link.url);
+                return url && (
+                  <a key={i} href={url} target="_blank" rel="noreferrer">{link.label || link.url}</a>
+                );
+              })}
             </div>
-            {photo && <img src={photo} alt={fullName ? `Foto de ${fullName}` : 'Foto'} />}
+            {contactStatus === 'error' && (
+              <p className="public-contact-error" role="alert">
+                No se pudo cargar el contacto. Inténtalo de nuevo en unos minutos.
+              </p>
+            )}
           </div>
-        </header>
+          {photo && <img src={photo} alt={fullName ? `Foto de ${fullName}` : 'Foto'} />}
+        </div>
+      </header>
 
+      <div className={hasAds ? 'public-content public-content--ads' : 'public-content'}>
         <main className="public-main">
           {cv.sections.filter(hasContent).map((section) => (
             <section key={section.id} className={`public-section public-section--${section.type}`}>
@@ -198,12 +200,13 @@ function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement
             </section>
           ))}
         </main>
-
-        <footer className="public-footer">
-          <a href="#/">Creado con CVmaker</a>
-        </footer>
+        {hasAds && <PublicAds />}
       </div>
-    </>
+
+      <footer className="public-footer">
+        <a href="#/">Creado con CVmaker</a>
+      </footer>
+    </div>
   );
 }
 

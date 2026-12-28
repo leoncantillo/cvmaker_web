@@ -3,11 +3,13 @@ import type {
   ApiErrorResponse,
   AuthResponse,
   CVListResponse,
+  CVPublication,
   CVResponse,
   HealthResponse,
   PhotoResponse,
   Profile,
   ProfileResponse,
+  PublicCVResponse,
   UserResponse,
 } from './types';
 
@@ -184,6 +186,14 @@ export class ApiClient {
 
   updateCV(id: string, data: Record<string, unknown>): Promise<CVResponse> {
     return this.put<CVResponse, Record<string, unknown>>(`/api/cvs/${id}`, data);
+  }
+
+  updatePublication(id: string, data: Partial<CVPublication>): Promise<CVResponse> {
+    return this.put<CVResponse, Partial<CVPublication>>(`/api/cvs/${id}/publication`, data);
+  }
+
+  getPublicCV(slug: string): Promise<PublicCVResponse> {
+    return this.get<PublicCVResponse>(`/api/public/cvs/${encodeURIComponent(slug)}`);
   }
 
   duplicateCV(id: string): Promise<CVResponse> {

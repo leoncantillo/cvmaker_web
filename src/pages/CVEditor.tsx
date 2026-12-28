@@ -12,6 +12,7 @@ import {
   faSpinner,
   faTriangleExclamation,
   faPrint,
+  faShareNodes,
   faUser,
   faListCheck,
   faPlus,
@@ -53,12 +54,14 @@ import CVPreviewSheet from '../components/CVPreviewSheet';
 import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import MaximizeButton from '../components/MaximizeButton';
+import ShareModal from '../components/ShareModal';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
 import TemplatePickerModal from '../components/TemplatePickerModal';
+import { DEFAULT_PUBLICATION, readPublication } from '../config/publication';
 import { readLanguage } from '../config/languages';
 import { apiClient, ApiError } from '../services/api/client';
-import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
+import type { CVPersonalInfo, CVPublication, CVSection, GenericSectionItem } from '../services/api/types';
 import '../styles/CVEditor.scss';
 import '../styles/CVPreview.scss';
 
@@ -90,6 +93,9 @@ export default function CVEditor(): ReactElement {
   /** Id of the editor block shown full screen. */
   const [maximizedId, setMaximizedId] = useState<string | null>(null);
   const [isTemplatePickerOpen, setIsTemplatePickerOpen] = useState<boolean>(false);
+
+  const [publication, setPublication] = useState<CVPublication>(DEFAULT_PUBLICATION);
+  const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
 
   const isInitialMount = useRef(true);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -154,6 +160,7 @@ export default function CVEditor(): ReactElement {
           setTemplate(design.template);
           setLayout(design.layout);
           setCustomization(normalizeCustomization(res.cv.design));
+          setPublication(readPublication(res.cv));
         }
       } catch (err) {
         if (isMounted) {
@@ -377,6 +384,14 @@ export default function CVEditor(): ReactElement {
           >
             <FontAwesomeIcon icon={faGaugeHigh} />
             <span>Analizar ATS</span>
+          </button>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setIsShareOpen(true)}
+          >
+            <FontAwesomeIcon icon={faShareNodes} />
+            <span>{publication.isPublic ? 'Publicado' : 'Compartir'}</span>
           </button>
           <button
             type="button"
@@ -1460,6 +1475,15 @@ export default function CVEditor(): ReactElement {
           />
         </div>
       </div>
+
+      {isShareOpen && id && (
+        <ShareModal
+          cvId={id}
+          publication={publication}
+          onChange={setPublication}
+          onClose={() => setIsShareOpen(false)}
+        />
+      )}
 
       <TemplatePickerModal
         isOpen={isTemplatePickerOpen}

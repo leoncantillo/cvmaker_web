@@ -187,11 +187,21 @@ export interface CVHeader {
   title: string;
   template: string;
   layout: string;
+  isPublic?: boolean;
+  slug?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface CV {
+export interface CVPublication {
+  isPublic: boolean;
+  slug: string | null;
+  showEmail: boolean;
+  showPhone: boolean;
+  showReferences: boolean;
+}
+
+export interface CV extends Partial<CVPublication> {
   id: string;
   userId: string;
   title: string;
@@ -202,6 +212,18 @@ export interface CV {
   sections: CVSection[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** What a visitor receives: hidden data is removed by the API. */
+export interface PublicCV {
+  template: string;
+  design?: CVDesignCustomization | null;
+  personalInfo: Partial<CVPersonalInfo>;
+  sections: Pick<CVSection, 'id' | 'type' | 'title' | 'content' | 'items'>[];
+}
+
+export interface PublicCVResponse {
+  cv: PublicCV;
 }
 
 export interface CVListResponse {

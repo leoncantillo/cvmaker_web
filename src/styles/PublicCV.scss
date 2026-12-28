@@ -1,0 +1,291 @@
+/* Public web page of a CV. It has its own light palette, whatever the theme of the app. */
+.public-cv {
+  color-scheme: light;
+  min-height: 100vh;
+  background: #ffffff;
+  color: #27303f;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  text-align: left;
+  overflow-wrap: anywhere;
+
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol {
+    margin: 0;
+  }
+
+  h2,
+  h3 {
+    color: #111827;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a:focus-visible {
+    outline: 3px solid currentcolor;
+    outline-offset: 3px;
+  }
+}
+
+.public-hero {
+  --hero-text: #ffffff;
+  --hero-cta-text: var(--cv-accent);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+
+  &--light {
+    --hero-text: #111827;
+    --hero-cta-text: #ffffff;
+  }
+
+  h1 {
+    color: inherit;
+    font-size: clamp(2.5rem, 7vw, 4.75rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  img {
+    width: clamp(160px, 24vw, 280px);
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+}
+
+.public-hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(3rem, 9vw, 6.5rem) 1.5rem;
+}
+
+.public-cv .public-headline {
+  margin-top: 1rem;
+  font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+  line-height: 1.35;
+}
+
+.public-cv .public-location {
+  margin-top: 0.75rem;
+}
+
+.public-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2rem;
+
+  a {
+    color: var(--hero-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .public-cta {
+    padding: 0.75rem 1.4rem;
+    border-radius: 8px;
+    background: var(--hero-text);
+    color: var(--hero-cta-text);
+    text-decoration: none;
+
+    &:hover {
+      opacity: 0.88;
+    }
+  }
+}
+
+.public-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 4rem;
+}
+
+.public-section {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  padding: 3rem 0;
+
+  & + & {
+    border-top: 1px solid #e5e7eb;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 750;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+}
+
+.public-section--summary .public-text {
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  line-height: 1.6;
+}
+
+.public-text {
+  max-width: 68ch;
+
+  p + p,
+  p + ul,
+  p + ol,
+  ul + p,
+  ol + p {
+    margin-top: 0.6rem;
+  }
+
+  ul {
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+
+  ol {
+    padding-left: 1.4rem;
+    list-style: decimal;
+  }
+}
+
+.public-timeline {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.public-cv .public-period {
+  margin-bottom: 0.25rem;
+  color: #4b5563;
+  font-weight: 650;
+}
+
+.public-cv .public-organization {
+  margin-top: 0.2rem;
+  color: #111827;
+  font-weight: 650;
+}
+
+.public-cv .public-city {
+  color: var(--cv-accent);
+  font-weight: 650;
+}
+
+.public-cv .public-place {
+  margin-top: 0.2rem;
+  color: #4b5563;
+  font-weight: 550;
+}
+
+.public-entry .public-text,
+.public-card .public-text {
+  margin-top: 0.75rem;
+}
+
+.public-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  li {
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    background: var(--cv-accent-soft);
+    color: var(--cv-accent-strong);
+    font-weight: 600;
+  }
+}
+
+.public-languages {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.public-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 2rem;
+}
+
+.public-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--cv-accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    color: var(--cv-accent-strong);
+  }
+
+  svg {
+    margin-left: 0.4em;
+    font-size: 0.75em;
+  }
+}
+
+.public-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1080px;
+  margin: 0 1.5rem;
+  padding: 2rem 0 3rem;
+  border-top: 1px solid #e5e7eb;
+
+  a {
+    color: var(--cv-accent);
+  }
+}
+
+.public-status {
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  min-height: 100vh;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .public-hero-inner {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+
+  .public-section {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2.25rem 0;
+  }
+}
+
+@media (min-width: 1128px) {
+  .public-footer {
+    margin: 0 auto;
+  }
+}

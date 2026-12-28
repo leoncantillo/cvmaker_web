@@ -16,6 +16,7 @@ import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import ProfilePage from './pages/Profile';
+import PublicCVPage from './pages/PublicCV';
 import Register from './pages/Register';
 import './styles/App.scss';
 
@@ -33,43 +34,46 @@ function RootLayout(): ReactElement {
 // A data router is required to intercept navigation when there are unsaved changes.
 const router = createHashRouter(
   createRoutesFromElements(
-    <Route element={<RootLayout />}>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <ProfilePage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/cvs"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/cvs/:id"
-        element={
-          <ProtectedRoute>
-            <CVEditor />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/ats"
-        element={
-          <ProtectedRoute>
-            <AtsAnalyzer />
-          </ProtectedRoute>
-        }
-      />
-    </Route>,
+    <>
+      <Route path="/p/:slug" element={<PublicCVPage />} />
+      <Route element={<RootLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cvs"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cvs/:id"
+          element={
+            <ProtectedRoute>
+              <CVEditor />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ats"
+          element={
+            <ProtectedRoute>
+              <AtsAnalyzer />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
+    </>,
   ),
 );
 

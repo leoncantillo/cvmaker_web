@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { ApiError } from '../services/api/client';
+import { readGuestCV } from '../services/guestCv';
 
 export default function Register(): ReactElement {
   const [email, setEmail] = useState('');
@@ -31,7 +32,8 @@ export default function Register(): ReactElement {
 
     try {
       await register(email, password);
-      void navigate('/profile');
+      // There the CV made without an account can be moved to it
+      void navigate(readGuestCV() ? '/cvs' : '/profile');
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);

@@ -705,3 +705,34 @@
     }
   }
 }
+
+.personal-extra-label {
+  font-weight: 600;
+}
+
+.personal-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+
+  img {
+    width: 56px;
+    height: 70px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+}
+
+.personal-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.editor-panel .personal-extra-label + .btn-sm,
+.personal-link + .btn-sm {
+  align-self: flex-start;
+}

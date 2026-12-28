@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import { readStorage, writeStorage } from '../services/storage';
 
 export type Theme = 'light' | 'dark';
 
 export function useTheme(): { theme: Theme; toggleTheme: () => void } {
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('cvmaker_theme');
+    const saved = readStorage('cvmaker_theme');
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }
@@ -27,7 +28,7 @@ export function useTheme(): { theme: Theme; toggleTheme: () => void } {
       root.classList.add('dark');
       root.classList.remove('light');
     }
-    localStorage.setItem('cvmaker_theme', theme);
+    writeStorage('cvmaker_theme', theme);
   }, [theme]);
 
   const toggleTheme = (): void => {

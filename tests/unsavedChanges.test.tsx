@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthProvider } from '../src/context/AuthContext';
 import CVEditor from '../src/pages/CVEditor';
 import ProfilePage from '../src/pages/Profile';
 import { apiClient } from '../src/services/api/client';
 import type { CV, Profile } from '../src/services/api/types';
+import SignedIn from './SignedIn';
 
 const PROFILE: Profile = {
   id: 'p-1', userId: 'u-1', fullName: 'Ana', headline: null, phone: null, location: null,
@@ -29,7 +29,7 @@ function renderAt(path: string): void {
     }],
     { initialEntries: [path] },
   );
-  render(<AuthProvider><RouterProvider router={router} /></AuthProvider>);
+  render(<SignedIn><RouterProvider router={router} /></SignedIn>);
 }
 
 function unloadIsBlocked(): boolean {

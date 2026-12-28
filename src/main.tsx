@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { refreshGuestCV } from './services/guestCv';
 import './styles/index.scss';
 
 const ROOT_ELEMENT_ID = 'root';
@@ -21,6 +22,8 @@ window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
   window.location.reload();
 });
+
+refreshGuestCV();
 
 createRoot(rootElement).render(
   <StrictMode>

@@ -1,10 +1,10 @@
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthProvider } from '../src/context/AuthContext';
 import Dashboard from '../src/pages/Dashboard';
 import CVEditor from '../src/pages/CVEditor';
 import TestRouter from './TestRouter';
 import { apiClient } from '../src/services/api/client';
+import SignedIn from './SignedIn';
 
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async () => {
@@ -57,11 +57,11 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <Dashboard />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     await waitFor(() => {
@@ -131,11 +131,11 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     await waitFor(() => {
@@ -205,11 +205,11 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     fireEvent.change(await screen.findByLabelText('Ubicación'), { target: { value: 'Cali' } });
@@ -253,11 +253,11 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     await waitFor(() => {
@@ -307,11 +307,11 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     const contactInput = await screen.findByPlaceholderText('Email o teléfono');
@@ -358,11 +358,11 @@ describe('Dashboard and CV Editor UI', () => {
     const updateSpy = vi.spyOn(apiClient, 'updateCV').mockResolvedValue({ cv });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     const changeTemplateBtn = await screen.findByRole('button', {
@@ -471,11 +471,11 @@ describe('Dashboard and CV Editor UI', () => {
     });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     const sidebar = await waitFor(() => {
@@ -556,11 +556,11 @@ describe('Dashboard and CV Editor UI', () => {
     const updateSpy = vi.spyOn(apiClient, 'updateCV').mockResolvedValue({ cv });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     await waitFor(() => {
@@ -652,11 +652,11 @@ describe('Dashboard and CV Editor UI', () => {
       .mockResolvedValue({ cv: baseCv });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     const widthSlider = await screen.findByLabelText(
@@ -740,11 +740,11 @@ describe('Dashboard and CV Editor UI', () => {
     const updateSpy = vi.spyOn(apiClient, 'updateCV').mockResolvedValue({ cv });
 
     render(
-      <AuthProvider>
+      <SignedIn>
         <TestRouter>
           <CVEditor />
         </TestRouter>
-      </AuthProvider>,
+      </SignedIn>,
     );
 
     const atsRadio = await screen.findByRole('radio', { name: /^ATS/i });

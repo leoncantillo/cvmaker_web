@@ -86,6 +86,18 @@ function Navbar(): ReactElement {
         ) : (
           <>
             <li>
+              <Link to="/cvs">
+                <FontAwesomeIcon icon={faFolderOpen} />
+                <span>Mi CV</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/ats">
+                <FontAwesomeIcon icon={faGaugeHigh} />
+                <span>Análisis ATS</span>
+              </Link>
+            </li>
+            <li>
               <Link to="/login">
                 <FontAwesomeIcon icon={faArrowRightToBracket} />
                 <span>Iniciar Sesión</span>

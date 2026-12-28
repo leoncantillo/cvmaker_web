@@ -19,6 +19,7 @@ afterEach(() => {
 const cv: PublicCV = {
   template: 'classic',
   hasContact: false,
+  showAds: false,
   personalInfo: { fullName: 'Ana Ruiz', headline: 'Desarrolladora', links: [{ label: 'Malo', url: 'javascript:alert(1)' }] },
   sections: [
     { id: 'e', type: 'experience', title: 'Experiencia', items: [{ role: 'Líder', company: 'Acme', startDate: '2021-02', current: true }] },

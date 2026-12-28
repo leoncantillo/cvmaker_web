@@ -10,6 +10,7 @@ import type {
   PhotoResponse,
   Profile,
   ProfileResponse,
+  PdfDownloadResponse,
   PublicContact,
   PublicCVResponse,
   UserResponse,
@@ -211,6 +212,17 @@ export class ApiClient {
     return this.post<{ contact: PublicContact }, Record<string, never>>(
       `/api/public/cvs/${encodeURIComponent(slug)}/contact`,
       {},
+    );
+  }
+
+  openDownload(target: { cvId: string | undefined; guestCode: string | undefined }): Promise<PdfDownloadResponse> {
+    return this.post<PdfDownloadResponse, typeof target>('/api/downloads', target);
+  }
+
+  countAd(downloadId: string, guestCode: string | undefined): Promise<PdfDownloadResponse> {
+    return this.post<PdfDownloadResponse, { guestCode: string | undefined }>(
+      `/api/downloads/${downloadId}/ads`,
+      { guestCode },
     );
   }
 

@@ -95,6 +95,16 @@ html.light select {
     display: none !important;
   }
 
+  html:not(.can-print) {
+    #root {
+      display: none !important;
+    }
+
+    body::before {
+      content: 'Este contenido no se puede imprimir desde el navegador. Si es tu CV, usa «Descargar PDF» en el editor.';
+    }
+  }
+
   .app-main-content {
     max-width: 100% !important;
     margin: 0 !important;
@@ -148,4 +158,13 @@ label.button:focus-within {
 .plan-label {
   margin: 0.25rem 0 0;
   font-weight: 600;
+}
+
+.simulated-ad {
+  margin: auto;
+  padding: 2rem;
+
+  button {
+    margin: 0.25rem;
+  }
 }

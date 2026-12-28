@@ -135,6 +135,33 @@ export function mixHexColors(
   return `#${channelToHex(r)}${channelToHex(g)}${channelToHex(b)}`;
 }
 
+/** Relative luminance as defined by WCAG. */
+function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastWithWhite(hex: string): number {
+  return 1.05 / (luminance(hex) + 0.05);
+}
+
+/** Whether text on this background must be dark to be readable. */
+export function needsDarkText(background: string): boolean {
+  return contrastWithWhite(background) < 4.5;
+}
+
+/** Darkens a color until it is easy to read as text on white (contrast of 5.5 or more). */
+export function toReadableAccent(hex: string): string {
+  let color = hex;
+  while (contrastWithWhite(color) < 5.5) {
+    color = mixHexColors(color, '#000000', 0.08);
+  }
+  return color;
+}
+
 export function getDefaultAccent(template: CVTemplateId): string {
   return getTemplateDefinition(template).defaultAccent;
 }

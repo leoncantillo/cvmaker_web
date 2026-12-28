@@ -6,7 +6,7 @@ import {
   faLocationDot,
   faPhone,
 } from '@fortawesome/free-solid-svg-icons';
-import { env } from '../config/env';
+import { resolvePhotoUrl } from '../config/photos';
 import RichText from './RichText';
 import { formatPeriod } from '../config/dates';
 import { toWebUrl } from '../config/links';
@@ -51,15 +51,7 @@ export default function CVPreviewSheet({
   id,
   className,
 }: CVPreviewSheetProps): ReactElement {
-  const photoFullUrl = personalInfo.photoUrl
-    ? personalInfo.photoUrl.startsWith('http') ||
-      personalInfo.photoUrl.startsWith('data:') ||
-      personalInfo.photoUrl.startsWith('blob:') ||
-      personalInfo.photoUrl.startsWith('/assets/') ||
-      personalInfo.photoUrl.startsWith('/src/')
-      ? personalInfo.photoUrl
-      : `${env.apiUrl}${personalInfo.photoUrl}`
-    : null;
+  const photoFullUrl = resolvePhotoUrl(personalInfo.photoUrl);
 
   const visibleSections = sections.filter((s) => s.visible !== false);
   const isATS = layout === 'ats';

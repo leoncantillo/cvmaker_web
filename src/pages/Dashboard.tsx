@@ -148,6 +148,11 @@ export default function Dashboard(): ReactElement {
                 <span className="cv-badge">
                   A4 • {getTemplateLabel(item.template)} · {getLayoutLabel(item.layout)}
                 </span>
+                {item.isPublic && item.slug && (
+                  <a className="cv-public-link" href={`#/p/${item.slug}`} target="_blank" rel="noreferrer">
+                    Publicado · Ver página
+                  </a>
+                )}
                 <h3 className="cv-card-title">{item.title}</h3>
                 <p className="cv-date">
                   Actualizado: {new Date(item.updatedAt).toLocaleDateString()} {new Date(item.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

@@ -50,9 +50,12 @@ import {
 } from '../config/cv_design';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
 import CVPreviewSheet from '../components/CVPreviewSheet';
+import CredentialUrlField from '../components/CredentialUrlField';
+import LanguageFields from '../components/LanguageFields';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
 import TemplatePickerModal from '../components/TemplatePickerModal';
+import { readLanguage } from '../config/languages';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
 import '../styles/CVEditor.scss';
@@ -1277,42 +1280,71 @@ export default function CVEditor(): ReactElement {
                                 <FontAwesomeIcon icon={faTrashCan} />
                               </button>
                             </div>
-                            <div className="form-row">
-                              <input
-                                type="text"
-                                placeholder="Nombre / Título"
-                                value={item.name || item.title || item.language || ''}
-                                onChange={(e) => {
+                            {sec.type === 'languages' ? (
+                              <LanguageFields
+                                value={readLanguage(item)}
+                                onChange={(changes) => {
                                   const copy = [...sections];
                                   const s = copy[idx];
                                   if (s && s.items) {
-                                    s.items[itemIdx] = {
-                                      ...s.items[itemIdx],
-                                      name: e.target.value,
-                                      title: e.target.value,
-                                    };
+                                    // Drops the generic fields that would hide the edited ones.
+                                    const { name: _n, title: _t, issuer: _i, ...rest } = item;
+                                    s.items[itemIdx] = { ...rest, ...changes };
                                     setSections(copy);
                                   }
                                 }}
                               />
-                              <input
-                                type="text"
-                                placeholder="Detalle / Institución / Nivel"
-                                value={item.issuer || item.proficiency || item.relationship || ''}
-                                onChange={(e) => {
+                            ) : (
+                              <div className="form-row">
+                                <input
+                                  type="text"
+                                  placeholder="Nombre / Título"
+                                  value={item.name || item.title || item.language || ''}
+                                  onChange={(e) => {
+                                    const copy = [...sections];
+                                    const s = copy[idx];
+                                    if (s && s.items) {
+                                      s.items[itemIdx] = {
+                                        ...s.items[itemIdx],
+                                        name: e.target.value,
+                                        title: e.target.value,
+                                      };
+                                      setSections(copy);
+                                    }
+                                  }}
+                                />
+                                <input
+                                  type="text"
+                                  placeholder="Detalle / Institución / Nivel"
+                                  value={item.issuer || item.proficiency || item.relationship || ''}
+                                  onChange={(e) => {
+                                    const copy = [...sections];
+                                    const s = copy[idx];
+                                    if (s && s.items) {
+                                      s.items[itemIdx] = {
+                                        ...s.items[itemIdx],
+                                        issuer: e.target.value,
+                                        proficiency: e.target.value,
+                                      };
+                                      setSections(copy);
+                                    }
+                                  }}
+                                />
+                              </div>
+                            )}
+                            {sec.type === 'certifications' && (
+                              <CredentialUrlField
+                                value={item.credentialUrl || ''}
+                                onChange={(credentialUrl) => {
                                   const copy = [...sections];
                                   const s = copy[idx];
                                   if (s && s.items) {
-                                    s.items[itemIdx] = {
-                                      ...s.items[itemIdx],
-                                      issuer: e.target.value,
-                                      proficiency: e.target.value,
-                                    };
+                                    s.items[itemIdx] = { ...s.items[itemIdx], credentialUrl };
                                     setSections(copy);
                                   }
                                 }}
                               />
-                            </div>
+                            )}
                           </div>
                         ))}
                         <button

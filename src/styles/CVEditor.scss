@@ -291,6 +291,24 @@
         margin-bottom: 0.4rem;
         box-sizing: border-box;
       }
+
+      .form-row > input {
+        flex: 1;
+        min-width: 160px;
+        padding: 0.55rem 0.75rem;
+        background-color: var(--input-bg);
+        color: var(--input-text);
+        border: 1px solid var(--input-border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-family: inherit;
+
+        &:focus {
+          border-color: var(--input-border-focus);
+          outline: none;
+          box-shadow: 0 0 0 2px var(--color-primary-subtle);
+        }
+      }
     }
 
     /* Skills Pill Editor */

@@ -117,6 +117,13 @@
       page-break-after: avoid;
     }
 
+    .a4-credential-link {
+      color: var(--cv-accent-strong) !important;
+      font-size: 9pt;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
     .a4-rich-text {
       p,
       ul,

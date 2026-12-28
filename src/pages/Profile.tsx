@@ -13,6 +13,8 @@ import {
   faFloppyDisk,
   faCamera,
 } from '@fortawesome/free-solid-svg-icons';
+import CredentialUrlField from '../components/CredentialUrlField';
+import LanguageFields from '../components/LanguageFields';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
 import { env } from '../config/env';
@@ -799,6 +801,14 @@ export default function ProfilePage(): ReactElement {
                     />
                   </div>
                 </div>
+                <CredentialUrlField
+                  value={cert.credentialUrl || ''}
+                  onChange={(credentialUrl) =>
+                    setCertifications(
+                      certifications.map((item, i) => (i === idx ? { ...item, credentialUrl } : item)),
+                    )
+                  }
+                />
               </div>
             ))}
             <button
@@ -822,42 +832,25 @@ export default function ProfilePage(): ReactElement {
           <div className="tab-pane">
             <h3>Idiomas</h3>
             {languages.map((lang, idx) => (
-              <div key={lang.id || idx} className="link-row">
-                <input
-                  type="text"
-                  placeholder="Idioma (ej. Inglés)"
-                  value={lang.language}
-                  onChange={(e) => {
-                    const copy = [...languages];
-                    const item = copy[idx];
-                    if (item) {
-                      copy[idx] = { ...item, language: e.target.value };
-                      setLanguages(copy);
-                    }
-                  }}
+              <div key={lang.id || idx} className="item-card">
+                <div className="card-header">
+                  <strong>#{idx + 1} {lang.language || 'Nuevo Idioma'}</strong>
+                  <button
+                    type="button"
+                    onClick={() => setLanguages(languages.filter((_, i) => i !== idx))}
+                    className="btn-remove-compact"
+                    title="Eliminar idioma"
+                    aria-label="Eliminar idioma"
+                  >
+                    <FontAwesomeIcon icon={faTrashCan} />
+                  </button>
+                </div>
+                <LanguageFields
+                  value={{ language: lang.language, proficiency: lang.proficiency || '' }}
+                  onChange={(changes) =>
+                    setLanguages(languages.map((item, i) => (i === idx ? { ...item, ...changes } : item)))
+                  }
                 />
-                <input
-                  type="text"
-                  placeholder="Nivel (ej. Bilingüe / C1)"
-                  value={lang.proficiency || ''}
-                  onChange={(e) => {
-                    const copy = [...languages];
-                    const item = copy[idx];
-                    if (item) {
-                      copy[idx] = { ...item, proficiency: e.target.value };
-                      setLanguages(copy);
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setLanguages(languages.filter((_, i) => i !== idx))}
-                  className="btn-remove-compact"
-                  title="Eliminar idioma"
-                  aria-label="Eliminar idioma"
-                >
-                  <FontAwesomeIcon icon={faTrashCan} />
-                </button>
               </div>
             ))}
             <button

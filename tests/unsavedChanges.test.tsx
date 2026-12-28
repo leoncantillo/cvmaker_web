@@ -57,6 +57,8 @@ async function typeEducation(): Promise<void> {
   fireEvent.change(screen.getByPlaceholderText('Universidad o instituto'), { target: { value: 'EDA' } });
 }
 
+vi.setConfig({ testTimeout: 15_000 });
+
 describe('unsaved profile changes', () => {
   it('leaves without asking when nothing changed', async () => {
     renderAt('/profile');
@@ -116,12 +118,24 @@ describe('unsaved CV changes', () => {
     expect(save).toHaveBeenCalledWith('cv-1', expect.objectContaining({ title: 'CV nuevo' }));
   });
 
+  it('does not save when nothing changed or a change is undone', async () => {
+    const save = vi.spyOn(apiClient, 'updateCV').mockResolvedValue({ cv: CV_DATA });
+    renderAt('/cvs/cv-1');
+    const title = await screen.findByDisplayValue('Mi CV');
+    fireEvent.change(title, { target: { value: 'Otro' } });
+    fireEvent.change(title, { target: { value: 'Mi CV' } });
+    expect(unloadIsBlocked()).toBe(false);
+    fireEvent.click(screen.getByText('Otra página'));
+    await screen.findByText('Destino');
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('asks before leaving when saving failed', async () => {
     confirmMock.mockReturnValue(false);
     const save = vi.spyOn(apiClient, 'updateCV').mockRejectedValue(new Error('sin conexión'));
     renderAt('/cvs/cv-1');
-    await screen.findByDisplayValue('Mi CV');
-    await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 2500 });
+    fireEvent.change(await screen.findByDisplayValue('Mi CV'), { target: { value: 'CV nuevo' } });
+    await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 5000 });
     await waitFor(() => expect(unloadIsBlocked()).toBe(true));
     fireEvent.click(screen.getByText('Otra página'));
     await waitFor(() => expect(confirmMock).toHaveBeenCalled());

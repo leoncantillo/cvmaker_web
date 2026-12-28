@@ -16,6 +16,8 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
+vi.setConfig({ testTimeout: 15_000 });
+
 describe('Dashboard and CV Editor UI', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -408,7 +410,7 @@ describe('Dashboard and CV Editor UI', () => {
           expect.objectContaining({ template: 'minimal', layout: 'two-column' }),
         );
       },
-      { timeout: 2500 },
+      { timeout: 5000 },
     );
   });
 
@@ -618,7 +620,7 @@ describe('Dashboard and CV Editor UI', () => {
           personalInfoPlacement: 'main',
         });
       },
-      { timeout: 2500 },
+      { timeout: 5000 },
     );
   });
 
@@ -690,7 +692,7 @@ describe('Dashboard and CV Editor UI', () => {
           }),
         );
       },
-      { timeout: 2500 },
+      { timeout: 5000 },
     );
 
     fireEvent.click(
@@ -775,7 +777,7 @@ describe('Dashboard and CV Editor UI', () => {
           expect.objectContaining({ layout: 'ats', template: 'leon' }),
         );
       },
-      { timeout: 2500 },
+      { timeout: 5000 },
     );
   });
 });

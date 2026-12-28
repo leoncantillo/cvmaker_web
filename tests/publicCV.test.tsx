@@ -16,6 +16,7 @@ afterEach(() => {
 
 const cv: PublicCV = {
   template: 'classic',
+  hasContact: false,
   personalInfo: { fullName: 'Ana Ruiz', headline: 'Desarrolladora', links: [{ label: 'Malo', url: 'javascript:alert(1)' }] },
   sections: [
     { id: 'e', type: 'experience', title: 'Experiencia', items: [{ role: 'Líder', company: 'Acme', startDate: '2021-02', current: true }] },
@@ -47,13 +48,38 @@ describe('public CV page', () => {
     expect(document.querySelectorAll('a[href^="mailto:"], a[href^="tel:"], a[href^="javascript:"]')).toHaveLength(0);
   });
 
-  it('shows contact details when they are public', async () => {
+  it('asks for contact details only when the visitor wants them', async () => {
     vi.spyOn(apiClient, 'getPublicCV').mockResolvedValue({
-      cv: { ...cv, personalInfo: { ...cv.personalInfo, email: 'ana@example.com', phone: '300 111' } },
+      cv: { ...cv, hasContact: true, sections: [{ id: 'r', type: 'references', title: 'Referencias', items: [{ name: 'Luis' }] }] },
     });
+    const getContact = vi
+      .spyOn(apiClient, 'getPublicContact')
+      .mockRejectedValueOnce(new ApiError('RATE_LIMITED', 'x', 429))
+      .mockResolvedValue({
+        contact: { email: 'ana@example.com', phone: '300 111', references: [{ name: 'Luis', contact: '311 222' }] },
+      });
     openPage();
-    expect(await screen.findByRole('link', { name: 'Escríbeme' })).toHaveAttribute('href', 'mailto:ana@example.com');
+    const button = await screen.findByRole('button', { name: 'Ver contacto' });
+    expect(getContact).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar el contacto');
+    fireEvent.click(screen.getByRole('button', { name: 'Ver contacto' }));
+    expect(await screen.findByRole('link', { name: 'ana@example.com' })).toHaveAttribute('href', 'mailto:ana@example.com');
     expect(screen.getByRole('link', { name: '300 111' })).toHaveAttribute('href', 'tel:300111');
+    expect(screen.getByText('311 222')).toBeInTheDocument();
+  });
+
+  it('blocks copying only while the page is open', async () => {
+    vi.spyOn(apiClient, 'getPublicCV').mockResolvedValue({ cv });
+    openPage();
+    const heading = await screen.findByRole('heading', { level: 1 });
+    // fireEvent returns false when the default action was prevented
+    expect(fireEvent.copy(heading)).toBe(false);
+    expect(fireEvent.contextMenu(heading)).toBe(false);
+    expect(fireEvent.keyDown(heading, { key: 'p', ctrlKey: true })).toBe(false);
+    expect(fireEvent.keyDown(heading, { key: 'Tab' })).toBe(true);
+    cleanup();
+    expect(fireEvent.copy(document.body)).toBe(true);
   });
 
   it.each([

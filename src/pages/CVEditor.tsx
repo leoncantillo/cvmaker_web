@@ -68,6 +68,8 @@ import '../styles/CVPreview.scss';
 const PERSONAL_INFO_BLOCK = 'personal-info';
 const DESIGN_BLOCK = 'design';
 
+const AUTO_SAVE_DELAY_MS = 3000;
+
 const UNSAVED_MESSAGE =
   'No se pudieron guardar los últimos cambios de este CV. Si sales ahora, se perderán. ¿Quieres salir?';
 
@@ -97,7 +99,8 @@ export default function CVEditor(): ReactElement {
   const [publication, setPublication] = useState<CVPublication>(DEFAULT_PUBLICATION);
   const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
 
-  const isInitialMount = useRef(true);
+  /** Content last sent to be saved; null until the CV is loaded. */
+  const sentSnapshotRef = useRef<string | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Save still waiting for the debounce, so leaving the editor can run it at once. */
   const pendingSaveRef = useRef<(() => Promise<void>) | null>(null);
@@ -182,37 +185,40 @@ export default function CVEditor(): ReactElement {
 
   // Auto-save debounced effect
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (!id || isLoading) return;
+
+    const data = { title, template, layout, design: customization, personalInfo, sections };
+    const snapshot = JSON.stringify(data);
+    if (sentSnapshotRef.current === null) {
+      // Just loaded: there is nothing to save yet
+      sentSnapshotRef.current = snapshot;
+      return;
+    }
+    if (sentSnapshotRef.current === snapshot) {
+      if (pendingSaveRef.current) {
+        // The last change was undone before it was saved
+        pendingSaveRef.current = null;
+        setSaveStatus('saved');
+      }
       return;
     }
 
-    if (!id || isLoading) return;
-
     setSaveStatus('saving');
-
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-    }
 
     const save = async (): Promise<void> => {
       pendingSaveRef.current = null;
       try {
-        await apiClient.updateCV(id, {
-          title,
-          template,
-          layout,
-          design: customization,
-          personalInfo,
-          sections,
-        });
-        setSaveStatus('saved');
+        sentSnapshotRef.current = snapshot;
+        await apiClient.updateCV(id, data);
+        if (sentSnapshotRef.current === snapshot && !pendingSaveRef.current) setSaveStatus('saved');
       } catch {
+        // Forces the next change to be sent, even if it restores the earlier content
+        sentSnapshotRef.current = '';
         setSaveStatus('error');
       }
     };
     pendingSaveRef.current = save;
-    saveTimeoutRef.current = setTimeout(() => { void save(); }, 1000);
+    saveTimeoutRef.current = setTimeout(() => { void save(); }, AUTO_SAVE_DELAY_MS);
 
     return () => {
       if (saveTimeoutRef.current) {

@@ -21,6 +21,7 @@ import { env } from '../config/env';
 import { useAuth } from '../context/useAuth';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
 import { apiClient, ApiError } from '../services/api/client';
+import { compressPhoto } from '../services/compressPhoto';
 import type {
   AchievementItem,
   CertificationItem,
@@ -48,6 +49,9 @@ type SectionTab =
 
 const UNSAVED_MESSAGE =
   'Tienes cambios sin guardar en tu perfil. Si sales ahora, se borrarán los datos que has escrito. ¿Quieres salir?';
+
+/** Photos are shrunk before they are uploaded. */
+const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 
 export default function ProfilePage(): ReactElement {
   const { user } = useAuth();
@@ -187,8 +191,8 @@ export default function ProfilePage(): ReactElement {
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setStatusMessage({ type: 'error', text: 'La imagen excede el límite de 2 MiB.' });
+    if (file.size > MAX_PHOTO_BYTES) {
+      setStatusMessage({ type: 'error', text: 'La imagen excede el límite de 15 MB.' });
       return;
     }
 
@@ -196,13 +200,13 @@ export default function ProfilePage(): ReactElement {
     setStatusMessage(null);
 
     try {
-      const response = await apiClient.uploadPhoto(file);
+      const response = await apiClient.uploadPhoto(await compressPhoto(file));
       setProfile((prev) => (prev ? { ...prev, photoUrl: response.photoUrl } : null));
       setStatusMessage({ type: 'success', text: 'Foto de perfil actualizada.' });
     } catch (err) {
       setStatusMessage({
         type: 'error',
-        text: err instanceof ApiError ? err.message : 'Error al subir foto',
+        text: err instanceof ApiError ? err.message : 'No se pudo leer la imagen. Prueba con otra.',
       });
     } finally {
       setIsUploadingPhoto(false);
@@ -351,7 +355,7 @@ export default function ProfilePage(): ReactElement {
               <div className="photo-actions">
                 <label className="btn-secondary file-upload-btn">
                   <FontAwesomeIcon icon={isUploadingPhoto ? faSpinner : faCamera} spin={isUploadingPhoto} />
-                  <span>{isUploadingPhoto ? 'Subiendo...' : 'Cambiar Foto (JPG/PNG <= 2MB)'}</span>
+                  <span>{isUploadingPhoto ? 'Subiendo...' : 'Cambiar Foto (JPG o PNG)'}</span>
                   <input
                     type="file"
                     accept="image/png, image/jpeg"

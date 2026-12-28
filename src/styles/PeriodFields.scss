@@ -1,0 +1,49 @@
+.period-fields {
+  margin-bottom: 1rem;
+  text-align: left;
+
+  .period-date {
+    margin-bottom: 0.5rem;
+  }
+
+  .period-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .period-selects {
+    display: flex;
+    gap: 0.5rem;
+
+    select {
+      flex: 1;
+      min-width: 0;
+      padding-inline: 0.5rem;
+
+      &:last-child {
+        flex: 1.35;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .period-current {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--color-text);
+    cursor: pointer;
+
+    input[type='checkbox'] {
+      width: auto;
+      flex: none;
+      margin: 0;
+    }
+  }
+}

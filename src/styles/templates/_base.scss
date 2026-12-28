@@ -141,6 +141,13 @@
         align-items: baseline;
         gap: 8px;
 
+        /* Role and date share the first row; company and location go below. */
+        &:has(.a4-item-date) {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 1px 12px;
+        }
+
         .a4-item-role {
           margin: 0;
           font-size: inherit;
@@ -149,14 +156,25 @@
         }
 
         .a4-item-company {
-          color: #4b5563 !important;
-          font-style: italic;
+          grid-column: 1 / -1;
+          color: #111827 !important;
+          font-weight: 700;
+        }
+
+        .a4-item-location {
+          grid-column: 1 / -1;
+          color: var(--cv-accent) !important;
+          font-size: 9.5pt;
+          font-weight: 700;
         }
 
         .a4-item-date {
-          color: #6b7280 !important;
-          font-size: 8.5pt;
+          grid-area: 1 / 2;
+          color: #1f2937 !important;
+          font-size: 9.5pt;
+          font-weight: 600;
           margin-left: auto;
+          white-space: nowrap;
         }
       }
 
@@ -299,8 +317,12 @@
         align-items: flex-start;
         gap: 1px;
 
-        .a4-item-company {
-          font-style: normal;
+        &:has(.a4-item-date) {
+          display: flex;
+        }
+
+        .a4-item-location {
+          color: var(--cv-sidebar-title) !important;
         }
 
         .a4-item-date {

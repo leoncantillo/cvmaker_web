@@ -104,8 +104,9 @@ describe('Dashboard and CV Editor UI', () => {
               {
                 role: 'Tech Lead',
                 company: 'Innovatech',
+                location: 'Medellín',
                 startDate: '2022',
-                endDate: 'Actual',
+                current: true,
                 description: 'Liderando equipos ágiles.',
               },
             ],
@@ -145,7 +146,12 @@ describe('Dashboard and CV Editor UI', () => {
       expect(screen.getByText('Full Stack Architect')).toBeInTheDocument();
       expect(screen.getByText('Tech Lead')).toBeInTheDocument();
       expect(screen.getByText('Innovatech')).toBeInTheDocument();
+      expect(screen.getByText('Medellín')).toBeInTheDocument();
     });
+
+    fireEvent.change(screen.getByLabelText('Ubicación'), { target: { value: 'Remoto' } });
+    expect(screen.getByText('Remoto')).toBeInTheDocument();
+    expect(screen.queryByText('Medellín')).not.toBeInTheDocument();
 
     // Verify technical and soft skills are differentiated by internal classes
     const techSkillTag = screen.getByText('TypeScript');
@@ -170,6 +176,43 @@ describe('Dashboard and CV Editor UI', () => {
 
     // Check Print button exists
     expect(screen.getByRole('button', { name: /imprimir \/ guardar pdf/i })).toBeInTheDocument();
+  });
+
+  it('edits the location of an education item', async () => {
+    vi.spyOn(apiClient, 'getCV').mockResolvedValueOnce({
+      cv: {
+        id: 'cv-edu',
+        userId: 'u-1',
+        title: 'Education Test',
+        template: 'classic',
+        layout: 'single',
+        personalInfo: { fullName: 'Ana', email: 'ana@test.com' },
+        sections: [
+          {
+            id: 'sec-edu',
+            type: 'education',
+            title: 'Formación',
+            visible: true,
+            paginationRule: 'break',
+            items: [{ degree: 'Curso', institution: 'Instituto', endDate: '2022-12' }],
+          },
+        ],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    });
+
+    render(
+      <AuthProvider>
+        <HashRouter>
+          <CVEditor />
+        </HashRouter>
+      </AuthProvider>,
+    );
+
+    fireEvent.change(await screen.findByLabelText('Ubicación'), { target: { value: 'Cali' } });
+    expect(screen.getByText('Cali')).toHaveClass('a4-item-location');
+    expect(screen.getByText('Dic 2022')).toBeInTheDocument();
   });
 
   it('allows right clicking on section header to open context menu', async () => {

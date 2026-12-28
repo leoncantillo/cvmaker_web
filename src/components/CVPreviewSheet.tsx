@@ -7,6 +7,7 @@ import {
   faPhone,
 } from '@fortawesome/free-solid-svg-icons';
 import { env } from '../config/env';
+import { formatPeriod } from '../config/dates';
 import type { CVLayoutId, CVTemplateId } from '../config/cv_templates';
 import {
   DEFAULT_CV_CUSTOMIZATION,
@@ -105,11 +106,11 @@ export default function CVPreviewSheet({
                 {item.company && (
                   <span className="a4-item-company">{item.company}</span>
                 )}
+                {item.location && (
+                  <span className="a4-item-location">{item.location}</span>
+                )}
                 <span className="a4-item-date">
-                  {item.period ||
-                    (item.startDate
-                      ? `${item.startDate} - ${item.endDate || 'Actual'}`
-                      : '')}
+                  {formatPeriod(item)}
                 </span>
               </div>
               {item.description && (
@@ -129,10 +130,11 @@ export default function CVPreviewSheet({
                 {item.institution && (
                   <span className="a4-item-company">{item.institution}</span>
                 )}
+                {item.location && (
+                  <span className="a4-item-location">{item.location}</span>
+                )}
                 <span className="a4-item-date">
-                  {item.startDate
-                    ? `${item.startDate} - ${item.endDate || ''}`
-                    : ''}
+                  {formatPeriod(item)}
                 </span>
               </div>
               {item.description && (

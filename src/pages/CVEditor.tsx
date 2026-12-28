@@ -49,6 +49,7 @@ import {
   type CVDesignCustomization,
 } from '../config/cv_design';
 import CVPreviewSheet from '../components/CVPreviewSheet';
+import PeriodFields from '../components/PeriodFields';
 import TemplatePickerModal from '../components/TemplatePickerModal';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
@@ -865,18 +866,31 @@ export default function CVEditor(): ReactElement {
                             <div className="form-row">
                               <input
                                 type="text"
-                                placeholder="Periodo (ej. 2021 - 2023)"
-                                value={exp.startDate ? `${exp.startDate} - ${exp.endDate || 'Actual'}` : (exp.period || '')}
+                                placeholder="Ubicación (opcional)"
+                                aria-label="Ubicación"
+                                value={exp.location || ''}
                                 onChange={(e) => {
                                   const copy = [...sections];
                                   const s = copy[idx];
                                   if (s && s.items) {
-                                    s.items[expIdx] = { ...s.items[expIdx], period: e.target.value };
+                                    s.items[expIdx] = { ...s.items[expIdx], location: e.target.value };
                                     setSections(copy);
                                   }
                                 }}
                               />
                             </div>
+                            <PeriodFields
+                              value={exp}
+                              currentLabel="Trabajo aquí actualmente"
+                              onChange={(changes) => {
+                                const copy = [...sections];
+                                const s = copy[idx];
+                                if (s && s.items) {
+                                  s.items[expIdx] = { ...s.items[expIdx], ...changes };
+                                  setSections(copy);
+                                }
+                              }}
+                            />
                             <textarea
                               rows={2}
                               placeholder="Descripción..."
@@ -970,6 +984,34 @@ export default function CVEditor(): ReactElement {
                                 }}
                               />
                             </div>
+                            <div className="form-row">
+                              <input
+                                type="text"
+                                placeholder="Ubicación (opcional)"
+                                aria-label="Ubicación"
+                                value={edu.location || ''}
+                                onChange={(e) => {
+                                  const copy = [...sections];
+                                  const s = copy[idx];
+                                  if (s && s.items) {
+                                    s.items[eduIdx] = { ...s.items[eduIdx], location: e.target.value };
+                                    setSections(copy);
+                                  }
+                                }}
+                              />
+                            </div>
+                            <PeriodFields
+                              value={edu}
+                              currentLabel="Estudio aquí actualmente"
+                              onChange={(changes) => {
+                                const copy = [...sections];
+                                const s = copy[idx];
+                                if (s && s.items) {
+                                  s.items[eduIdx] = { ...s.items[eduIdx], ...changes };
+                                  setSections(copy);
+                                }
+                              }}
+                            />
                           </div>
                         ))}
                         <button

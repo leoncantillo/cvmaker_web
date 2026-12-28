@@ -1,3 +1,4 @@
+import { formatPeriod } from '../config/dates';
 import type { CV, GenericSectionItem } from '../services/api/types';
 import { SECTION_HEADINGS } from './taxonomy';
 import { fold, toSearchable } from './text';
@@ -80,12 +81,10 @@ const SECTION_KINDS = new Set<string>(Object.keys(SECTION_HEADINGS));
 /** Mirrors what CVPreviewSheet prints: a field it hides is invisible to an ATS. */
 function itemText(type: string, item: GenericSectionItem): string {
   if (type === 'experience') {
-    const period = item.period || (item.startDate ? `${item.startDate} - ${item.endDate || 'Actual'}` : '');
-    return joinText([item.role, item.company, period, item.description]);
+    return joinText([item.role, item.company, item.location, formatPeriod(item), item.description]);
   }
   if (type === 'education') {
-    const period = item.startDate ? `${item.startDate} - ${item.endDate || ''}` : '';
-    return joinText([item.degree, item.institution, period, item.description]);
+    return joinText([item.degree, item.institution, item.location, formatPeriod(item), item.description]);
   }
   if (type === 'skills') return item.name ?? '';
   return joinText([
@@ -120,11 +119,7 @@ export function resumeFromCV(cv: CV, now = new Date()): ResumeDocument {
     .flatMap((section) => (Array.isArray(section.items) ? section.items : []));
   const jobRanges = jobs
     .map((job) =>
-      job.period
-        ? (findRanges(job.period, now)[0] ?? null)
-        : job.startDate
-          ? toRange(job.startDate, job.endDate || 'actual', now)
-          : null,
+      toRange(job.startDate ?? '', job.current ? 'actual' : (job.endDate ?? ''), now),
     )
     .filter((range) => range !== null);
   const links = Array.isArray(info.links) ? info.links : [];

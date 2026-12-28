@@ -19,6 +19,7 @@ import LanguageFields from '../components/LanguageFields';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
 import { describePlan } from '../config/plans';
+import { sortSkills } from '../config/skills';
 import { env } from '../config/env';
 import { useAuth } from '../context/useAuth';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
@@ -120,7 +121,7 @@ export default function ProfilePage(): ReactElement {
             experiences: p.experiences || [],
             educations: p.educations || [],
             certifications: p.certifications || [],
-            skills: p.skills || [],
+            skills: sortSkills(p.skills || []),
             languages: p.languages || [],
             projects: p.projects || [],
             achievements: p.achievements || [],
@@ -699,7 +700,12 @@ export default function ProfilePage(): ReactElement {
         {activeTab === 'skills' && (
           <div className="tab-pane">
             <h3>Habilidades Técnicas y Blandas</h3>
-            <div className="skills-grid">
+            <div
+              className="skills-grid"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setSkills(sortSkills);
+              }}
+            >
               {skills.map((skill, idx) => (
                 <div key={skill.id || idx} className="skill-pill">
                   <input

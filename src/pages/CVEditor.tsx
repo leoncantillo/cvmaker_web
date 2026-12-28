@@ -64,6 +64,7 @@ import RichTextEditor from '../components/RichTextEditor';
 import TemplatePickerModal from '../components/TemplatePickerModal';
 import { DEFAULT_PUBLICATION, readPublication } from '../config/publication';
 import { readLanguage } from '../config/languages';
+import { sortSkillSections } from '../config/skills';
 import { useAuth } from '../context/useAuth';
 import { useCVStore } from '../context/useCVStore';
 import { ApiError } from '../services/api/client';
@@ -174,7 +175,7 @@ export default function CVEditor(): ReactElement {
         if (isMounted) {
           setTitle(res.cv.title);
           setPersonalInfo(res.cv.personalInfo || { fullName: '', email: '' });
-          setSections(res.cv.sections || []);
+          setSections(sortSkillSections(res.cv.sections || []));
           const design = normalizeCVDesign(res.cv.template, res.cv.layout);
           setTemplate(design.template);
           setLayout(design.layout);
@@ -1203,7 +1204,13 @@ export default function CVEditor(): ReactElement {
 
                     {/* Skills with Technical vs Soft category & compact remove */}
                     {sec.type === 'skills' && (
-                      <div className="skills-pill-editor">
+                      <div
+                        className="skills-pill-editor"
+                        onBlur={(e) => {
+                          // Sorting while typing would move the field away from the cursor
+                          if (!e.currentTarget.contains(e.relatedTarget)) setSections(sortSkillSections);
+                        }}
+                      >
                         {(sec.items || []).map((sk: GenericSectionItem, skIdx: number) => (
                           <div
                             key={skIdx}

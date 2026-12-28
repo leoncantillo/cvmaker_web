@@ -13,6 +13,7 @@ import {
 import { normalizeCVDesign } from '../config/cv_templates';
 import { formatPeriod } from '../config/dates';
 import { readLanguage } from '../config/languages';
+import { sortSkills } from '../config/skills';
 import { toWebUrl } from '../config/links';
 import { resolvePhotoUrl } from '../config/photos';
 import PublicAds from '../components/PublicAds';
@@ -79,7 +80,7 @@ function SectionContent({ section, contact }: { section: PublicSection; contact:
     case 'education':
       return <ol className="public-timeline">{items.map((item, i) => <TimelineItem key={i} item={item} />)}</ol>;
     case 'skills':
-      return <ul className="public-chips">{items.map((item, i) => <li key={i}>{item.name}</li>)}</ul>;
+      return <ul className="public-chips">{sortSkills(items).map((item, i) => <li key={i}>{item.name}</li>)}</ul>;
     case 'languages':
       return (
         <ul className="public-languages">

@@ -10,6 +10,7 @@ import { resolvePhotoUrl } from '../config/photos';
 import RichText from './RichText';
 import { formatPeriod } from '../config/dates';
 import { toWebUrl } from '../config/links';
+import { sortSkills } from '../config/skills';
 import type { CVLayoutId, CVTemplateId } from '../config/cv_templates';
 import {
   DEFAULT_CV_CUSTOMIZATION,
@@ -143,7 +144,7 @@ export default function CVPreviewSheet({
 
       {sec.type === 'skills' && Array.isArray(sec.items) && (
         <ul className="a4-skills-list">
-          {sec.items.map((sk: GenericSectionItem, i: number) => {
+          {sortSkills(sec.items).map((sk: GenericSectionItem, i: number) => {
             const isSoft = sk.category === 'soft';
             const categoryClass = isSoft
               ? 'a4-skill-soft skill-soft'

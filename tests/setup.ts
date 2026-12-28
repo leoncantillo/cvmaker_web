@@ -11,3 +11,9 @@ if (typeof Blob.prototype.text !== 'function') {
     });
   };
 }
+
+// jsdom has no layout, and the rich text editor measures the selection to scroll to it.
+if (typeof Range.prototype.getClientRects !== 'function') {
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
+}

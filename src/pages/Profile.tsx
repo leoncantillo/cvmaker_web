@@ -14,6 +14,7 @@ import {
   faCamera,
 } from '@fortawesome/free-solid-svg-icons';
 import PeriodFields from '../components/PeriodFields';
+import RichTextEditor from '../components/RichTextEditor';
 import { env } from '../config/env';
 import { useAuth } from '../context/useAuth';
 import { apiClient, ApiError } from '../services/api/client';
@@ -381,12 +382,11 @@ export default function ProfilePage(): ReactElement {
             </div>
 
             <div className="form-group">
-              <label htmlFor="bio">Resumen / Extracto Profesional</label>
-              <textarea
-                id="bio"
-                rows={4}
+              <span className="form-label">Resumen / Extracto Profesional</span>
+              <RichTextEditor
+                label="Resumen / Extracto Profesional"
                 value={bio}
-                onChange={(e) => setBio(e.target.value)}
+                onChange={(html) => setBio(html)}
                 placeholder="Breve presentación de tu trayectoria y objetivos profesionales..."
               />
             </div>
@@ -520,15 +520,15 @@ export default function ProfilePage(): ReactElement {
                   }
                 />
                 <div className="form-group">
-                  <label>Descripción y logros</label>
-                  <textarea
-                    rows={3}
+                  <span className="form-label">Descripción y logros</span>
+                  <RichTextEditor
+                    label="Descripción y logros"
                     value={exp.description || ''}
-                    onChange={(e) => {
+                    onChange={(html) => {
                       const copy = [...experiences];
                       const item = copy[idx];
                       if (item) {
-                        copy[idx] = { ...item, description: e.target.value };
+                        copy[idx] = { ...item, description: html };
                         setExperiences(copy);
                       }
                     }}
@@ -891,15 +891,15 @@ export default function ProfilePage(): ReactElement {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Descripción</label>
-                  <textarea
-                    rows={2}
+                  <span className="form-label">Descripción</span>
+                  <RichTextEditor
+                    label="Descripción del proyecto"
                     value={proj.description || ''}
-                    onChange={(e) => {
+                    onChange={(html) => {
                       const copy = [...projects];
                       const item = copy[idx];
                       if (item) {
-                        copy[idx] = { ...item, description: e.target.value };
+                        copy[idx] = { ...item, description: html };
                         setProjects(copy);
                       }
                     }}

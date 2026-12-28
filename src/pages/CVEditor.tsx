@@ -50,6 +50,7 @@ import {
 } from '../config/cv_design';
 import CVPreviewSheet from '../components/CVPreviewSheet';
 import PeriodFields from '../components/PeriodFields';
+import RichTextEditor from '../components/RichTextEditor';
 import TemplatePickerModal from '../components/TemplatePickerModal';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
@@ -790,14 +791,14 @@ export default function CVEditor(): ReactElement {
                     {/* Summary / Custom textarea */}
                     {(sec.type === 'summary' || sec.type === 'custom') && (
                       <div className="form-group">
-                        <textarea
-                          rows={4}
+                        <RichTextEditor
+                          label={sec.title}
                           value={sec.content || ''}
-                          onChange={(e) => {
+                          onChange={(html) => {
                             const copy = [...sections];
                             const s = copy[idx];
                             if (s) {
-                              copy[idx] = { ...s, content: e.target.value };
+                              copy[idx] = { ...s, content: html };
                               setSections(copy);
                             }
                           }}
@@ -891,15 +892,15 @@ export default function CVEditor(): ReactElement {
                                 }
                               }}
                             />
-                            <textarea
-                              rows={2}
+                            <RichTextEditor
+                              label="Descripción y logros"
                               placeholder="Descripción..."
                               value={exp.description || ''}
-                              onChange={(e) => {
+                              onChange={(html) => {
                                 const copy = [...sections];
                                 const s = copy[idx];
                                 if (s && s.items) {
-                                  s.items[expIdx] = { ...s.items[expIdx], description: e.target.value };
+                                  s.items[expIdx] = { ...s.items[expIdx], description: html };
                                   setSections(copy);
                                 }
                               }}

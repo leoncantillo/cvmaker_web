@@ -8,7 +8,8 @@
   text-align: left;
   flex: 1;
 
-  label {
+  label,
+  .form-label {
     font-size: 0.88rem;
     font-weight: 600;
     color: var(--color-text);

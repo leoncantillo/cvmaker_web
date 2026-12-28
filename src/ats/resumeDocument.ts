@@ -1,4 +1,5 @@
 import { formatPeriod } from '../config/dates';
+import { richTextToPlain } from '../config/richText';
 import type { CV, GenericSectionItem } from '../services/api/types';
 import { SECTION_HEADINGS } from './taxonomy';
 import { fold, toSearchable } from './text';
@@ -81,10 +82,10 @@ const SECTION_KINDS = new Set<string>(Object.keys(SECTION_HEADINGS));
 /** Mirrors what CVPreviewSheet prints: a field it hides is invisible to an ATS. */
 function itemText(type: string, item: GenericSectionItem): string {
   if (type === 'experience') {
-    return joinText([item.role, item.company, item.location, formatPeriod(item), item.description]);
+    return joinText([item.role, item.company, item.location, formatPeriod(item), richTextToPlain(item.description)]);
   }
   if (type === 'education') {
-    return joinText([item.degree, item.institution, item.location, formatPeriod(item), item.description]);
+    return joinText([item.degree, item.institution, item.location, formatPeriod(item), richTextToPlain(item.description)]);
   }
   if (type === 'skills') return item.name ?? '';
   return joinText([
@@ -93,7 +94,7 @@ function itemText(type: string, item: GenericSectionItem): string {
       item.issuer || item.proficiency || item.relationship || item.company,
       item.date || item.issueDate || item.contact,
     ], ' '),
-    item.description,
+    richTextToPlain(item.description),
   ]);
 }
 
@@ -109,7 +110,7 @@ export function resumeFromCV(cv: CV, now = new Date()): ResumeDocument {
         : (headingKind(section.title) ?? 'other'),
       title: section.title,
       text: usesContent
-        ? (section.content ?? '')
+        ? richTextToPlain(section.content)
         : joinText(items.map((item) => itemText(section.type, item))),
     };
   });

@@ -117,6 +117,31 @@
       page-break-after: avoid;
     }
 
+    .a4-rich-text {
+      p,
+      ul,
+      ol {
+        margin: 0;
+      }
+
+      > * + * {
+        margin-top: 3px;
+      }
+
+      ul,
+      ol {
+        padding-left: 1.3em;
+      }
+
+      ul {
+        list-style: disc;
+      }
+
+      ol {
+        list-style: decimal;
+      }
+    }
+
     .a4-section-text {
       font-size: 9.5pt;
       color: #374151 !important;

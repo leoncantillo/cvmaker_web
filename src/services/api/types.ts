@@ -16,9 +16,18 @@ export interface HealthResponse {
   database: string;
 }
 
+export interface Plan {
+  isPremium: boolean;
+  isLifetime: boolean;
+  premiumUntil: string | null;
+  /** null means unlimited */
+  cvLimit: number | null;
+}
+
 export interface User {
   id: string;
   email: string;
+  plan: Plan;
 }
 
 export interface AuthResponse {

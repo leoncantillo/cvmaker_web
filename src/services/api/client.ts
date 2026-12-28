@@ -183,9 +183,12 @@ export class ApiClient {
     });
   }
 
-  /** Moves to the account a CV made without one. */
-  importCV({ title, ...content }: CVContent): Promise<CVResponse> {
-    return this.post<CVResponse, { title: string; content: Omit<CVContent, 'title'> }>('/api/cvs', { title, content });
+  /** Moves to the account a CV made without one, optionally in place of another. */
+  importCV({ title, ...content }: CVContent, replaceId?: string): Promise<CVResponse> {
+    return this.post<CVResponse, { title: string; content: Omit<CVContent, 'title'>; replaceId?: string }>(
+      '/api/cvs',
+      { title, content, ...(replaceId !== undefined ? { replaceId } : {}) },
+    );
   }
 
   getCV(id: string): Promise<CVResponse> {

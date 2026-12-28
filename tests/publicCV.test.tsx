@@ -7,6 +7,8 @@ import { DEFAULT_PUBLICATION, publicPageUrl } from '../src/config/publication';
 import PublicCVPage from '../src/pages/PublicCV';
 import { apiClient, ApiError } from '../src/services/api/client';
 import type { CV, PublicCV } from '../src/services/api/types';
+import { FREE } from './plans';
+import SignedIn from './SignedIn';
 
 afterEach(() => {
   cleanup();
@@ -107,7 +109,7 @@ describe('share dialog', () => {
   it('publishes with the chosen options', async () => {
     const update = vi.spyOn(apiClient, 'updatePublication').mockResolvedValue({ cv: published as unknown as CV });
     const onChange = vi.fn();
-    render(<ShareModal cvId="1" publication={DEFAULT_PUBLICATION} onChange={onChange} onClose={vi.fn()} />);
+    render(<SignedIn plan={FREE}><ShareModal cvId="1" publication={DEFAULT_PUBLICATION} onChange={onChange} onClose={vi.fn()} /></SignedIn>);
     expect(screen.queryByLabelText('Tu enlace')).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Mostrar mi teléfono'));
     fireEvent.click(screen.getByRole('button', { name: 'Publicar' }));
@@ -122,7 +124,7 @@ describe('share dialog', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     const update = vi.spyOn(apiClient, 'updatePublication').mockResolvedValue({ cv: { ...published, isPublic: false } as unknown as CV });
     const onClose = vi.fn();
-    render(<ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={onClose} />);
+    render(<SignedIn plan={FREE}><ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={onClose} /></SignedIn>);
     fireEvent.click(screen.getByRole('button', { name: 'Copiar' }));
     expect(await screen.findByText('Enlace copiado.')).toBeInTheDocument();
     expect(writeText).toHaveBeenCalledWith(publicPageUrl('ana-ruiz'));
@@ -136,7 +138,7 @@ describe('share dialog', () => {
 
   it('reports a link that is already used', async () => {
     vi.spyOn(apiClient, 'updatePublication').mockRejectedValue(new ApiError('CONFLICT', 'Ese enlace ya está en uso.', 409));
-    render(<ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={vi.fn()} />);
+    render(<SignedIn plan={FREE}><ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={vi.fn()} /></SignedIn>);
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(await screen.findByText('Ese enlace ya está en uso.')).toBeInTheDocument();
   });

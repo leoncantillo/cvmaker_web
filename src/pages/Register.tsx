@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { FREE_ACCOUNT_DAYS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { ApiError } from '../services/api/client';
 import { readGuestCV } from '../services/guestCv';
@@ -85,6 +86,11 @@ export default function Register(): ReactElement {
             autoComplete="new-password"
           />
         </div>
+
+        <p className="auth-note">
+          La cuenta gratis guarda un CV y te permite compartirlo. Se borra tras {FREE_ACCOUNT_DAYS} días sin que
+          entres ni reciba visitas.
+        </p>
 
         <button type="submit" disabled={isSubmitting} className="btn-primary">
           {isSubmitting ? 'Registrando...' : 'Crear Cuenta'}

@@ -6,6 +6,7 @@ import Register from '../src/pages/Register';
 import ProfilePage from '../src/pages/Profile';
 import TestRouter from './TestRouter';
 import { apiClient } from '../src/services/api/client';
+import { FREE } from './plans';
 
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async () => {
@@ -28,7 +29,7 @@ describe('Frontend Auth & Profile UI', () => {
 
   it('renders Login form and handles submission', async () => {
     const loginSpy = vi.spyOn(apiClient, 'login').mockResolvedValueOnce({
-      user: { id: 'u-1', email: 'test@example.com' },
+      user: { id: 'u-1', email: 'test@example.com', plan: FREE },
       token: 'mock-jwt-token',
     });
 

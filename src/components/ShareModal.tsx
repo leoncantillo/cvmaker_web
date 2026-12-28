@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement }
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare, faCopy, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { publicPageUrl, readPublication } from '../config/publication';
+import { FREE_ACCOUNT_DAYS } from '../config/plans';
+import { useAuth } from '../context/useAuth';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPublication } from '../services/api/types';
 import '../styles/ShareModal.scss';
@@ -21,6 +23,7 @@ const OPTIONS = [
 
 export default function ShareModal({ cvId, publication, onChange, onClose }: ShareModalProps): ReactElement {
   const id = useId();
+  const { user } = useAuth();
   const linkRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState(publication);
   const [isSaving, setIsSaving] = useState(false);
@@ -141,6 +144,13 @@ export default function ShareModal({ cvId, publication, onChange, onClose }: Sha
             ))}
             <small className="form-hint">Las secciones ocultas del CV tampoco aparecen en la página.</small>
           </fieldset>
+
+          {user && !user.plan.isPremium && (
+            <p>
+              Con la cuenta gratis, tu página y tu CV se borran tras {FREE_ACCOUNT_DAYS} días sin que entres ni
+              reciban visitas.
+            </p>
+          )}
 
           <div role="status">
             {message && <p className={`status-banner ${message.type}`}>{message.text}</p>}

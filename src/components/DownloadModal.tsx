@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactElement } fr
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faFilePdf, faPlay, faShareNodes, faXmark } from '@fortawesome/free-solid-svg-icons';
+import LegalConsent from './LegalConsent';
 import { formatPrice } from '../config/plans';
 import { useProducts } from '../context/useProducts';
 import { showRewardedAd, type AdResult } from '../services/ads';
@@ -38,6 +39,7 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
   const [isBusy, setIsBusy] = useState(true);
   const [isSlow, setIsSlow] = useState(false);
   const { products } = useProducts();
+  const [hasAccepted, setHasAccepted] = useState(false);
   const onReadyRef = useRef(onReady);
 
   useEffect(() => {
@@ -184,7 +186,8 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
             <p>¿Prefieres no ver anuncios? Compartir tu CV con un enlace es gratis.</p>
             {download !== null && products?.isAvailable && (
               <>
-                <button type="button" className="btn-secondary btn-sm" disabled={isBusy} onClick={() => { void handlePay(); }}>
+                <LegalConsent isAccepted={hasAccepted} onChange={setHasAccepted} />
+                <button type="button" className="btn-secondary btn-sm" disabled={isBusy || !hasAccepted} onClick={() => { void handlePay(); }}>
                   Pagar esta descarga: {formatPrice(products.prices.download)}
                 </button>
                 <Link to="/premium" className="button btn-secondary btn-sm">Ver premium</Link>

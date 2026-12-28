@@ -59,6 +59,8 @@ describe('premium page', () => {
     open(<PremiumPage />, { plan: FREE });
     const buy = await screen.findByRole('button', { name: 'Comprar Pase de 30 días' });
     expect(screen.getByText(/12\.900/)).toBeInTheDocument();
+    expect(buy).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /términos de uso/ }));
     fireEvent.click(buy);
     expect(await screen.findByText('Ya eres premium.')).toBeInTheDocument();
     fireEvent.click(buy);
@@ -145,7 +147,10 @@ describe('other places', () => {
     vi.spyOn(apiClient, 'openDownload').mockResolvedValue({ download: { id: 'd', adsRequired: 3, adsViewed: 0, openSeconds: 0 } });
     const create = vi.spyOn(apiClient, 'createPayment').mockResolvedValue({ reference: 'ref-1', checkout });
     open(<DownloadModal cvId="cv-1" onReady={vi.fn()} onShare={vi.fn()} onClose={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Pagar esta descarga: .*4\.900/ }));
+    const pay = await screen.findByRole('button', { name: /Pagar esta descarga: .*4\.900/ });
+    expect(pay).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /términos de uso/ }));
+    fireEvent.click(pay);
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(create).toHaveBeenCalledWith({ product: 'download', cvId: 'cv-1', guestCode: undefined });
   });

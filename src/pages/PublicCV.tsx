@@ -205,6 +205,7 @@ function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement
 
       <footer className="public-footer">
         <a href="#/">Creado con CVmaker</a>
+        <a href="privacidad.html">Privacidad</a>
       </footer>
     </div>
   );

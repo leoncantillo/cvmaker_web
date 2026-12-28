@@ -13,7 +13,7 @@ import {
   faFloppyDisk,
   faCamera,
 } from '@fortawesome/free-solid-svg-icons';
-import CredentialUrlField from '../components/CredentialUrlField';
+import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
@@ -801,7 +801,8 @@ export default function ProfilePage(): ReactElement {
                     />
                   </div>
                 </div>
-                <CredentialUrlField
+                <ItemUrlField
+                  label="Enlace del certificado (opcional)"
                   value={cert.credentialUrl || ''}
                   onChange={(credentialUrl) =>
                     setCertifications(
@@ -903,22 +904,13 @@ export default function ProfilePage(): ReactElement {
                     placeholder="Ej. Sistema de Inventario"
                   />
                 </div>
-                <div className="form-group">
-                  <label>URL o Repositorio</label>
-                  <input
-                    type="url"
-                    value={proj.url || ''}
-                    onChange={(e) => {
-                      const copy = [...projects];
-                      const item = copy[idx];
-                      if (item) {
-                        copy[idx] = { ...item, url: e.target.value };
-                        setProjects(copy);
-                      }
-                    }}
-                    placeholder="https://github.com/..."
-                  />
-                </div>
+                <ItemUrlField
+                  label="Enlace del proyecto (opcional)"
+                  value={proj.url || ''}
+                  onChange={(url) =>
+                    setProjects(projects.map((item, i) => (i === idx ? { ...item, url } : item)))
+                  }
+                />
                 <div className="form-group">
                   <span className="form-label">Descripción</span>
                   <RichTextEditor

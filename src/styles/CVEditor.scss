@@ -79,6 +79,133 @@
   align-items: flex-start;
 }
 
+/* Side by side, the form and the preview scroll independently inside the window */
+@media screen and (min-width: 1000px) {
+  .layout-root:has(.cv-editor-layout) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+
+    .app-main-content {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  .cv-editor-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    .editor-split-container {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      box-sizing: border-box;
+      padding-block: 0;
+      align-items: stretch;
+    }
+
+    .editor-panel,
+    .preview-panel {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-block: 1.5rem;
+    }
+
+    .editor-panel {
+      min-width: 340px;
+      max-width: 760px;
+      padding-right: 0.5rem;
+    }
+
+    .preview-panel {
+      display: block;
+      position: static;
+      flex: 0 1 calc(210mm + 1.5rem);
+      overflow-x: auto;
+
+      .a4-sheet {
+        margin-inline: auto;
+      }
+    }
+  }
+}
+
+/* On narrow windows the preview goes below the form */
+@media screen and (max-width: 999px) {
+  .app-main-content:has(.cv-editor-layout) {
+    max-width: none;
+    padding: 0;
+  }
+
+  .editor-topbar,
+  .editor-topbar .topbar-right {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .editor-split-container {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+  }
+
+  .editor-panel {
+    max-width: none;
+  }
+
+  .preview-panel {
+    display: block;
+    position: static;
+    overflow-x: auto;
+  }
+}
+
+/* One block of the form filling the window; the repeated class outranks the card styles */
+.editor-panel .is-maximized.is-maximized {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  margin: 0;
+  padding: 0 max(1.25rem, calc((100vw - 920px) / 2)) 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg);
+  border: none;
+  border-radius: 0;
+
+  > .section-block-header,
+  > .card-header-flex {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    padding: 1rem 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+
+  > .section-block-body {
+    padding: 1.25rem 0;
+  }
+
+  .rich-text-editor .tiptap {
+    min-height: 14rem;
+  }
+}
+
+.btn-maximize {
+  gap: 0.4rem;
+  margin: 0 0.4rem;
+}
+
 .editor-panel {
   flex: 1;
   max-width: 600px;
@@ -286,7 +413,7 @@
         }
       }
 
-      input, textarea {
+      input:not([type='checkbox']), textarea {
         width: 100%;
         margin-bottom: 0.4rem;
         box-sizing: border-box;

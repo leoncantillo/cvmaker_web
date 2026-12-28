@@ -9,7 +9,7 @@ import {
 import { env } from '../config/env';
 import RichText from './RichText';
 import { formatPeriod } from '../config/dates';
-import { toWebUrl } from '../config/links';
+import { displayUrl, toWebUrl } from '../config/links';
 import type { CVLayoutId, CVTemplateId } from '../config/cv_templates';
 import {
   DEFAULT_CV_CUSTOMIZATION,
@@ -171,6 +171,8 @@ export default function CVPreviewSheet({
           <div className="a4-items-container">
             {sec.items.map((item: GenericSectionItem, i: number) => {
               const credentialUrl = sec.type === 'certifications' ? toWebUrl(item.credentialUrl) : null;
+              const projectUrl = sec.type === 'projects' ? toWebUrl(item.url) : null;
+              const itemUrl = credentialUrl ?? projectUrl;
               return (
                 <div key={i} className="a4-item">
                   <div className="a4-item-heading">
@@ -188,14 +190,14 @@ export default function CVPreviewSheet({
                       {item.date || item.issueDate || item.contact || ''}
                     </span>
                   </div>
-                  {credentialUrl && (
+                  {itemUrl && (
                     <a
-                      href={credentialUrl}
+                      href={itemUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="a4-credential-link no-print"
+                      className="a4-item-link no-print"
                     >
-                      Ver certificado
+                      {projectUrl ? displayUrl(projectUrl) : 'Ver certificado'}
                     </a>
                   )}
                   {item.description && (

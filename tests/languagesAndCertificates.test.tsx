@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import CredentialUrlField from '../src/components/CredentialUrlField';
+import ItemUrlField from '../src/components/ItemUrlField';
 import CVPreviewSheet from '../src/components/CVPreviewSheet';
 import LanguageFields from '../src/components/LanguageFields';
 import { matchLanguageLevel, readLanguage } from '../src/config/languages';
@@ -39,7 +39,7 @@ describe('certificate link', () => {
   });
 
   it('explains an invalid address', () => {
-    render(<CredentialUrlField value="hola" onChange={vi.fn()} />);
+    render(<ItemUrlField label="Enlace del certificado (opcional)" value="hola" onChange={vi.fn()} />);
     expect(screen.getByLabelText(/Enlace del certificado/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText(/dirección web completa/)).toBeInTheDocument();
   });
@@ -60,5 +60,23 @@ describe('certificate link', () => {
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', 'https://credly.com/x');
     expect(links[0]).toHaveClass('no-print');
+  });
+
+  it('shows the address of a project on screen only', () => {
+    render(
+      <CVPreviewSheet
+        template="classic"
+        layout="ats"
+        personalInfo={{ fullName: 'Ana', email: 'a@b.co' }}
+        sections={[{
+          id: 'p', type: 'projects', title: 'Proyectos', visible: true, paginationRule: 'break',
+          items: [{ title: 'Inventario', url: 'https://www.github.com/ana/inventario/' }, { title: 'Sin enlace' }],
+        }]}
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'github.com/ana/inventario' });
+    expect(link).toHaveAttribute('href', 'https://www.github.com/ana/inventario/');
+    expect(link).toHaveClass('no-print');
+    expect(document.querySelectorAll('.a4-item-link')).toHaveLength(1);
   });
 });

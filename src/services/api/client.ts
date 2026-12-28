@@ -14,6 +14,7 @@ import type {
   PublicCVResponse,
   UserResponse,
 } from './types';
+import type { CVContent } from '../guestCv';
 
 export class ApiError extends Error {
   constructor(
@@ -180,6 +181,11 @@ export class ApiClient {
       ...(title !== undefined ? { title } : {}),
       importProfile,
     });
+  }
+
+  /** Moves to the account a CV made without one. */
+  importCV({ title, ...content }: CVContent): Promise<CVResponse> {
+    return this.post<CVResponse, { title: string; content: Omit<CVContent, 'title'> }>('/api/cvs', { title, content });
   }
 
   getCV(id: string): Promise<CVResponse> {

@@ -3,3 +3,10 @@
 @use './templates/modern';
 @use './templates/leon';
 @use './templates/ats';
+
+/* A section still to be filled in shows its title only while editing */
+@media print {
+  .a4-section.is-empty {
+    display: none;
+  }
+}

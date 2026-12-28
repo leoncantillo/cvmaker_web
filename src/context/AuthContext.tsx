@@ -4,7 +4,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { apiClient } from '../services/api/client';
+import { readStorage, removeStorage, writeStorage } from '../services/storage';
+import { apiClient, ApiError } from '../services/api/client';
 import type { User } from '../services/api/types';
 import { AuthContext, type AuthContextType } from './AuthContextDefinition';
 
@@ -12,14 +13,14 @@ const TOKEN_STORAGE_KEY = 'cvmaker_token';
 
 export function AuthProvider({ children }: { children: ReactNode }): ReactElement {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_STORAGE_KEY));
+  const [token, setToken] = useState<string | null>(() => readStorage(TOKEN_STORAGE_KEY));
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     let isMounted = true;
 
     async function initAuth(): Promise<void> {
-      const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+      const storedToken = readStorage(TOKEN_STORAGE_KEY);
       if (!storedToken) {
         if (isMounted) {
           setIsLoading(false);
@@ -35,9 +36,10 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
           setUser(response.user);
           setToken(storedToken);
         }
-      } catch {
+      } catch (err) {
         if (isMounted) {
-          localStorage.removeItem(TOKEN_STORAGE_KEY);
+          // If the API cannot answer now, the session is kept for the next visit
+          if (err instanceof ApiError && err.status === 401) removeStorage(TOKEN_STORAGE_KEY);
           apiClient.setAuthToken(null);
           setUser(null);
           setToken(null);
@@ -58,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
 
   const login = async (email: string, password: string): Promise<void> => {
     const response = await apiClient.login({ email, password });
-    localStorage.setItem(TOKEN_STORAGE_KEY, response.token);
+    writeStorage(TOKEN_STORAGE_KEY, response.token);
     apiClient.setAuthToken(response.token);
     setUser(response.user);
     setToken(response.token);
@@ -66,14 +68,14 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
 
   const register = async (email: string, password: string): Promise<void> => {
     const response = await apiClient.register({ email, password });
-    localStorage.setItem(TOKEN_STORAGE_KEY, response.token);
+    writeStorage(TOKEN_STORAGE_KEY, response.token);
     apiClient.setAuthToken(response.token);
     setUser(response.user);
     setToken(response.token);
   };
 
   const logout = (): void => {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    removeStorage(TOKEN_STORAGE_KEY);
     apiClient.setAuthToken(null);
     setUser(null);
     setToken(null);

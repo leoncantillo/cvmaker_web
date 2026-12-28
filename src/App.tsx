@@ -57,7 +57,7 @@ const router = createHashRouter(
         <Route
           path="/cvs"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowGuest>
               <Dashboard />
             </ProtectedRoute>
           }
@@ -65,7 +65,7 @@ const router = createHashRouter(
         <Route
           path="/cvs/:id"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowGuest>
               <CVEditor />
             </ProtectedRoute>
           }
@@ -73,7 +73,7 @@ const router = createHashRouter(
         <Route
           path="/ats"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowGuest>
               <AtsAnalyzer />
             </ProtectedRoute>
           }

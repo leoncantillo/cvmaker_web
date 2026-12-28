@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AtsAnalyzer from '../src/pages/AtsAnalyzer';
 import { SAMPLE_CV_DATA } from '../src/config/sample_cv';
 import { apiClient } from '../src/services/api/client';
+import SignedIn from './SignedIn';
 
 const header = { template: 'classic', layout: 'ats', createdAt: '', updatedAt: '' };
 
 function renderPage(path = '/ats'): void {
-  render(<MemoryRouter initialEntries={[path]}><AtsAnalyzer /></MemoryRouter>);
+  render(<MemoryRouter initialEntries={[path]}><SignedIn><AtsAnalyzer /></SignedIn></MemoryRouter>);
 }
 
 describe('ATS analyzer page', () => {

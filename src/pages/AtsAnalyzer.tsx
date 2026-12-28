@@ -21,7 +21,8 @@ import { ACCEPTED_FILES, ResumeFileError, readResumeFile } from '../ats/fileRead
 import { parseJobPosting } from '../ats/jobPosting';
 import { resumeFromCV } from '../ats/resumeDocument';
 import type { JobPosting, ResumeDocument } from '../ats/types';
-import { apiClient, ApiError } from '../services/api/client';
+import { useCVStore } from '../context/useCVStore';
+import { ApiError } from '../services/api/client';
 import type { CVHeader } from '../services/api/types';
 import '../styles/AtsAnalyzer.scss';
 
@@ -59,6 +60,7 @@ function loadOffer(): OfferDraft {
 
 export default function AtsAnalyzer(): ReactElement {
   const [searchParams] = useSearchParams();
+  const { store } = useCVStore();
   const requestedId = searchParams.get('cv') ?? '';
 
   const [cvs, setCvs] = useState<CVHeader[]>([]);
@@ -78,7 +80,7 @@ export default function AtsAnalyzer(): ReactElement {
 
     async function loadCvs(): Promise<void> {
       try {
-        const res = await apiClient.listCVs();
+        const res = await store.listCVs();
         if (!isMounted) return;
         setCvs(res.cvs);
         setSelectedId((current) =>
@@ -98,7 +100,7 @@ export default function AtsAnalyzer(): ReactElement {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [store]);
 
   useEffect(() => {
     try {
@@ -136,7 +138,7 @@ export default function AtsAnalyzer(): ReactElement {
       if (source === 'file' && file) {
         resume = await readResumeFile(file);
       } else {
-        const res = await apiClient.getCV(selectedId);
+        const res = await store.getCV(selectedId);
         resume = resumeFromCV(res.cv);
       }
       const job = hasOffer

@@ -83,7 +83,9 @@ export default function CVPreviewSheet({
     <section
       key={sec.id || index}
       aria-label={sec.title}
-      className={`a4-section ${sec.paginationRule === 'avoid-break' ? 'avoid-page-break' : ''}`}
+      className={`a4-section ${sec.paginationRule === 'avoid-break' ? 'avoid-page-break' : ''} ${
+        sec.content || sec.items?.length ? '' : 'is-empty'
+      }`}
     >
       <h2 className="a4-section-title">{sec.title}</h2>
 

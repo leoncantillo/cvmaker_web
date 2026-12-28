@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactElement } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState, type ChangeEvent, type ReactElement } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlus,
@@ -10,7 +10,11 @@ import {
   faGaugeHigh,
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
-import { apiClient, ApiError } from '../services/api/client';
+import ImportGuestCV from '../components/ImportGuestCV';
+import { useCVStore } from '../context/useCVStore';
+import { downloadCopy, readCopy } from '../services/cvCopy';
+import { GUEST_CV_DAYS, readGuestCV, replaceGuestCV } from '../services/guestCv';
+import { ApiError } from '../services/api/client';
 import type { CVHeader } from '../services/api/types';
 import { getLayoutLabel, getTemplateLabel } from '../config/cv_templates';
 import '../styles/Dashboard.scss';
@@ -22,10 +26,11 @@ export default function Dashboard(): ReactElement {
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const navigate = useNavigate();
+  const { store, isGuest } = useCVStore();
 
-  const loadCvs = async (): Promise<void> => {
+  const loadCvs = useCallback(async (): Promise<void> => {
     try {
-      const res = await apiClient.listCVs();
+      const res = await store.listCVs();
       setCvs(res.cvs);
     } catch (err) {
       setStatusMessage({
@@ -35,18 +40,18 @@ export default function Dashboard(): ReactElement {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [store]);
 
   useEffect(() => {
     void loadCvs();
-  }, []);
+  }, [loadCvs]);
 
   const handleCreateCV = async (): Promise<void> => {
     setIsCreating(true);
     setStatusMessage(null);
 
     try {
-      const res = await apiClient.createCV('Mi Currículum', true);
+      const res = await store.createCV('Mi Currículum', true);
       void navigate(`/cvs/${res.cv.id}`);
     } catch (err) {
       setStatusMessage({
@@ -59,7 +64,7 @@ export default function Dashboard(): ReactElement {
 
   const handleDuplicateCV = async (id: string): Promise<void> => {
     try {
-      const res = await apiClient.duplicateCV(id);
+      const res = await store.duplicateCV(id);
       setStatusMessage({ type: 'success', text: `CV duplicado como "${res.cv.title}"` });
       void loadCvs();
     } catch (err) {
@@ -76,7 +81,7 @@ export default function Dashboard(): ReactElement {
     }
 
     try {
-      await apiClient.deleteCV(id);
+      await store.deleteCV(id);
       setCvs((prev) => prev.filter((item) => item.id !== id));
       setStatusMessage({ type: 'success', text: 'CV eliminado correctamente.' });
     } catch (err) {
@@ -85,6 +90,34 @@ export default function Dashboard(): ReactElement {
         text: err instanceof ApiError ? err.message : 'Error al eliminar CV',
       });
     }
+  };
+
+  const handleOpenCopy = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    const content = await readCopy(file);
+    input.value = '';
+
+    if (!content) {
+      setStatusMessage({ type: 'error', text: 'Ese archivo no es una copia de CVmaker.' });
+      return;
+    }
+    if (readGuestCV() && !confirm('La copia reemplazará el CV que tienes en este navegador. ¿Quieres continuar?')) {
+      return;
+    }
+    try {
+      replaceGuestCV(content);
+      setStatusMessage({ type: 'success', text: 'Copia abierta.' });
+      void loadCvs();
+    } catch (err) {
+      setStatusMessage({ type: 'error', text: err instanceof ApiError ? err.message : 'No se pudo abrir la copia.' });
+    }
+  };
+
+  const handleDownloadCopy = (): void => {
+    const cv = readGuestCV();
+    if (cv) downloadCopy(cv);
   };
 
   if (isLoading) {
@@ -100,10 +133,12 @@ export default function Dashboard(): ReactElement {
     <div className="dashboard-container">
       <div className="dashboard-header">
         <div>
-          <h2>Mis Currículums</h2>
-          <p className="subtitle">Crea, edita y gestiona múltiples versiones de tu CV.</p>
+          <h2>{isGuest ? 'Mi Currículum' : 'Mis Currículums'}</h2>
+          <p className="subtitle">
+            {isGuest ? 'Créalo sin registrarte.' : 'Crea, edita y gestiona múltiples versiones de tu CV.'}
+          </p>
         </div>
-        <button
+        {!(isGuest && cvs.length > 0) && <button
           type="button"
           onClick={() => { void handleCreateCV(); }}
           disabled={isCreating}
@@ -111,13 +146,46 @@ export default function Dashboard(): ReactElement {
         >
           <FontAwesomeIcon icon={isCreating ? faSpinner : faPlus} spin={isCreating} />
           <span>{isCreating ? 'Creando CV...' : 'Crear Nuevo CV'}</span>
-        </button>
+        </button>}
       </div>
 
       {statusMessage && (
         <div className={`status-banner ${statusMessage.type}`}>
           {statusMessage.text}
         </div>
+      )}
+
+      {isGuest ? (
+        <section className="guest-notice" aria-label="Dónde se guarda tu CV">
+          <p>
+            <strong>Tu CV se guarda solo en este navegador.</strong> Se borra tras {GUEST_CV_DAYS} días sin abrir
+            CVmaker, o si borras los datos del navegador. En un equipo compartido, otras personas podrían verlo.
+          </p>
+          <div className="guest-notice-actions">
+            {cvs.length > 0 && (
+              <button type="button" className="btn-secondary btn-sm" onClick={handleDownloadCopy}>
+                Descargar copia
+              </button>
+            )}
+            <label className="button btn-secondary btn-sm">
+              Abrir una copia
+              <input
+                type="file"
+                className="visually-hidden"
+                accept="application/json,.json"
+                onChange={(e) => { void handleOpenCopy(e); }}
+              />
+            </label>
+            <Link to="/register" className="button btn-secondary btn-sm">Guardarlo en una cuenta gratis</Link>
+          </div>
+        </section>
+      ) : (
+        <ImportGuestCV
+          onImported={(title) => {
+            setStatusMessage({ type: 'success', text: `«${title}» ya está en tu cuenta.` });
+            void loadCvs();
+          }}
+        />
       )}
 
       {cvs.length === 0 ? (
@@ -127,8 +195,8 @@ export default function Dashboard(): ReactElement {
           </div>
           <h3>Aún no has creado ningún currículum</h3>
           <p>
-            Haz clic en <strong>Crear Nuevo CV</strong> para comenzar. Importaremos automáticamente
-            tus datos de perfil para que tu primer CV esté listo en segundos.
+            Haz clic en <strong>Crear Nuevo CV</strong> para comenzar.
+            {!isGuest && ' Importaremos automáticamente tus datos de perfil para que tu primer CV esté listo en segundos.'}
           </p>
           <button
             type="button"
@@ -176,7 +244,7 @@ export default function Dashboard(): ReactElement {
                   <FontAwesomeIcon icon={faGaugeHigh} />
                   <span>Analizar ATS</span>
                 </button>
-                <button
+                {!isGuest && <button
                   type="button"
                   onClick={() => { void handleDuplicateCV(item.id); }}
                   className="btn-secondary btn-sm"
@@ -184,7 +252,7 @@ export default function Dashboard(): ReactElement {
                 >
                   <FontAwesomeIcon icon={faCopy} />
                   <span>Duplicar</span>
-                </button>
+                </button>}
                 <button
                   type="button"
                   onClick={() => { void handleDeleteCV(item.id, item.title); }}

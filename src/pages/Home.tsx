@@ -20,13 +20,14 @@ import {
   type CVTemplateId,
 } from '../config/cv_templates';
 import { SAMPLE_CV_DATA } from '../config/sample_cv';
-import { useAuth } from '../context/useAuth';
-import { apiClient, ApiError } from '../services/api/client';
+import { useCVStore } from '../context/useCVStore';
+import { ApiError } from '../services/api/client';
+import { GUEST_CV_ID, readGuestCV } from '../services/guestCv';
 import '../styles/Home.scss';
 import '../styles/TemplateGallery.scss';
 
 function Home(): ReactElement {
-  const { isAuthenticated } = useAuth();
+  const { store, isGuest } = useCVStore();
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -72,16 +73,16 @@ function Home(): ReactElement {
     recommendedLayout: CVLayoutId,
     label: string,
   ): Promise<void> => {
-    if (!isAuthenticated) {
-      void navigate('/login');
+    const guestCv = isGuest ? readGuestCV() : null;
+    if (guestCv && !confirm('Ya tienes un CV en este navegador. ¿Quieres ponerle esta plantilla? Tus datos no cambian.')) {
       return;
     }
 
     setCreatingTemplateId(templateId);
     setErrorMessage(null);
     try {
-      const created = await apiClient.createCV(`CV ${label}`, true);
-      await apiClient.updateCV(created.cv.id, {
+      const created = guestCv ? { cv: guestCv } : await store.createCV(`CV ${label}`, true);
+      await store.updateCV(created.cv.id, {
         template: templateId,
         layout: recommendedLayout,
       });
@@ -96,6 +97,16 @@ function Home(): ReactElement {
     }
   };
 
+  const handleStart = async (): Promise<void> => {
+    setErrorMessage(null);
+    try {
+      if (!readGuestCV()) await store.createCV();
+      void navigate(`/cvs/${GUEST_CV_ID}`);
+    } catch (err) {
+      setErrorMessage(err instanceof ApiError ? err.message : 'No se pudo crear el currículum.');
+    }
+  };
+
   return (
     <div className="home-page">
       <section className="home-hero">
@@ -106,18 +117,19 @@ function Home(): ReactElement {
             distribuciones de columnas de forma independiente y exporta tu CV a
             PDF listo para imprimir.
           </p>
+          {isGuest && <p className="home-hero-note">Sin registro. Tu CV se guarda en este navegador.</p>}
         </div>
         <div className="home-hero-actions">
-          {isAuthenticated ? (
+          {!isGuest ? (
             <Link to="/cvs" className="btn-primary">
               <FontAwesomeIcon icon={faFolderOpen} />
               <span>Ir a Mis CVs</span>
             </Link>
           ) : (
             <>
-              <Link to="/register" className="btn-primary">
-                Crear cuenta gratis
-              </Link>
+              <button type="button" className="btn-primary" onClick={() => { void handleStart(); }}>
+                {readGuestCV() ? 'Continuar mi CV' : 'Crear mi CV'}
+              </button>
               <Link to="/login" className="btn-secondary">
                 Iniciar sesión
               </Link>

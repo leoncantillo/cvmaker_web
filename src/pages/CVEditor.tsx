@@ -4,7 +4,7 @@ import {
   useState,
   type ReactElement,
 } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
@@ -50,17 +50,22 @@ import {
   type CVDesignCustomization,
 } from '../config/cv_design';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
+import AccountRequiredModal from '../components/AccountRequiredModal';
 import CVPreviewSheet from '../components/CVPreviewSheet';
 import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import MaximizeButton from '../components/MaximizeButton';
 import ShareModal from '../components/ShareModal';
+import PersonalExtras from '../components/PersonalExtras';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
 import TemplatePickerModal from '../components/TemplatePickerModal';
 import { DEFAULT_PUBLICATION, readPublication } from '../config/publication';
 import { readLanguage } from '../config/languages';
-import { apiClient, ApiError } from '../services/api/client';
+import { useCVStore } from '../context/useCVStore';
+import { ApiError } from '../services/api/client';
+import { downloadCopy } from '../services/cvCopy';
+import { GUEST_CV_DAYS } from '../services/guestCv';
 import type { CVPersonalInfo, CVPublication, CVSection, GenericSectionItem } from '../services/api/types';
 import '../styles/CVEditor.scss';
 import '../styles/CVPreview.scss';
@@ -69,6 +74,8 @@ const PERSONAL_INFO_BLOCK = 'personal-info';
 const DESIGN_BLOCK = 'design';
 
 const AUTO_SAVE_DELAY_MS = 3000;
+/** Saving in the browser costs nothing, so it does not need to wait as long. */
+const GUEST_AUTO_SAVE_DELAY_MS = 500;
 
 const UNSAVED_MESSAGE =
   'No se pudieron guardar los últimos cambios de este CV. Si sales ahora, se perderán. ¿Quieres salir?';
@@ -76,6 +83,7 @@ const UNSAVED_MESSAGE =
 export default function CVEditor(): ReactElement {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { store, isGuest } = useCVStore();
 
   const [title, setTitle] = useState<string>('');
   const [personalInfo, setPersonalInfo] = useState<CVPersonalInfo>({
@@ -154,7 +162,7 @@ export default function CVEditor(): ReactElement {
       if (!id) return;
 
       try {
-        const res = await apiClient.getCV(id);
+        const res = await store.getCV(id);
         if (isMounted) {
           setTitle(res.cv.title);
           setPersonalInfo(res.cv.personalInfo || { fullName: '', email: '' });
@@ -181,7 +189,7 @@ export default function CVEditor(): ReactElement {
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [id, store]);
 
   // Auto-save debounced effect
   useEffect(() => {
@@ -209,7 +217,7 @@ export default function CVEditor(): ReactElement {
       pendingSaveRef.current = null;
       try {
         sentSnapshotRef.current = snapshot;
-        await apiClient.updateCV(id, data);
+        await store.updateCV(id, data);
         if (sentSnapshotRef.current === snapshot && !pendingSaveRef.current) setSaveStatus('saved');
       } catch {
         // Forces the next change to be sent, even if it restores the earlier content
@@ -218,17 +226,19 @@ export default function CVEditor(): ReactElement {
       }
     };
     pendingSaveRef.current = save;
-    saveTimeoutRef.current = setTimeout(() => { void save(); }, AUTO_SAVE_DELAY_MS);
+    saveTimeoutRef.current = setTimeout(() => { void save(); }, isGuest ? GUEST_AUTO_SAVE_DELAY_MS : AUTO_SAVE_DELAY_MS);
 
     return () => {
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
       }
     };
-  }, [title, template, layout, customization, personalInfo, sections, id, isLoading]);
+  }, [title, template, layout, customization, personalInfo, sections, id, isLoading, store, isGuest]);
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent): void => {
+      // The browser store saves at once, so there is no need to stop the person
+      if (isGuest) void pendingSaveRef.current?.();
       if (pendingSaveRef.current) event.preventDefault();
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -236,7 +246,7 @@ export default function CVEditor(): ReactElement {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       void pendingSaveRef.current?.();
     };
-  }, []);
+  }, [isGuest]);
 
   const handlePrint = (): void => {
     window.print();
@@ -349,7 +359,7 @@ export default function CVEditor(): ReactElement {
             className="btn-secondary btn-sm"
           >
             <FontAwesomeIcon icon={faArrowLeft} />
-            <span>Mis CVs</span>
+            <span>{isGuest ? 'Mi CV' : 'Mis CVs'}</span>
           </button>
           <input
             type="text"
@@ -371,7 +381,7 @@ export default function CVEditor(): ReactElement {
             {saveStatus === 'saved' && (
               <>
                 <FontAwesomeIcon icon={faCheck} />
-                <span>Guardado</span>
+                <span>{isGuest ? 'Guardado en este navegador' : 'Guardado'}</span>
               </>
             )}
             {saveStatus === 'error' && (
@@ -414,6 +424,31 @@ export default function CVEditor(): ReactElement {
       <div className="editor-split-container">
         {/* Left Side: Form Editor (Hidden when printing) */}
         <div className="editor-panel no-print">
+          {isGuest && (
+            <section className="guest-notice" aria-label="Dónde se guarda tu CV">
+              {saveStatus === 'error' ? (
+                <p role="alert">
+                  <strong>Este navegador no pudo guardar los cambios.</strong> Descarga una copia para no
+                  perderlos.
+                </p>
+              ) : (
+                <p>
+                  <strong>Tu CV está solo en este navegador.</strong> Se borra tras {GUEST_CV_DAYS} días sin abrir
+                  CVmaker o si borras los datos del navegador.
+                </p>
+              )}
+              <div className="guest-notice-actions">
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={() => downloadCopy({ title, template, layout, design: customization, personalInfo, sections })}
+                >
+                  Descargar copia
+                </button>
+                <Link to="/register" className="button btn-secondary btn-sm">Guardarlo en una cuenta gratis</Link>
+              </div>
+            </section>
+          )}
           <div
             id={`editor-block-${PERSONAL_INFO_BLOCK}`}
             className={`editor-card ${maximizedId === PERSONAL_INFO_BLOCK ? 'is-maximized' : ''}`}
@@ -474,6 +509,11 @@ export default function CVEditor(): ReactElement {
                 placeholder="Ej. Madrid, España"
               />
             </div>
+            <PersonalExtras
+              value={personalInfo}
+              canEditPhoto={isGuest}
+              onChange={(changes) => setPersonalInfo((current) => ({ ...current, ...changes }))}
+            />
           </div>
 
           {/* Design Selector: visual style and layout are independent */}
@@ -1482,7 +1522,9 @@ export default function CVEditor(): ReactElement {
         </div>
       </div>
 
-      {isShareOpen && id && (
+      {isShareOpen && isGuest && <AccountRequiredModal onClose={() => setIsShareOpen(false)} />}
+
+      {isShareOpen && !isGuest && id && (
         <ShareModal
           cvId={id}
           publication={publication}

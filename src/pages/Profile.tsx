@@ -17,6 +17,7 @@ import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
 import { env } from '../config/env';
 import { useAuth } from '../context/useAuth';
+import { useUnsavedChanges } from '../context/useUnsavedChanges';
 import { apiClient, ApiError } from '../services/api/client';
 import type {
   AchievementItem,
@@ -43,6 +44,9 @@ type SectionTab =
   | 'achievements'
   | 'references';
 
+const UNSAVED_MESSAGE =
+  'Tienes cambios sin guardar en tu perfil. Si sales ahora, se borrarán los datos que has escrito. ¿Quieres salir?';
+
 export default function ProfilePage(): ReactElement {
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -68,6 +72,28 @@ export default function ProfilePage(): ReactElement {
   const [achievements, setAchievements] = useState<AchievementItem[]>([]);
   const [references, setReferences] = useState<ReferenceItem[]>([]);
 
+  // Form contents as last loaded or saved, to detect unsaved changes
+  const [savedForm, setSavedForm] = useState<string | null>(null);
+  const form = {
+    fullName,
+    headline,
+    phone,
+    location,
+    bio,
+    links,
+    experiences,
+    educations,
+    certifications,
+    skills,
+    languages,
+    projects,
+    achievements,
+    references,
+  };
+  const serializedForm = JSON.stringify(form);
+  const hasUnsavedChanges = savedForm !== null && savedForm !== serializedForm;
+  useUnsavedChanges(hasUnsavedChanges, UNSAVED_MESSAGE);
+
   useEffect(() => {
     let isMounted = true;
 
@@ -76,21 +102,38 @@ export default function ProfilePage(): ReactElement {
         const response = await apiClient.getProfile();
         if (isMounted) {
           const p = response.profile;
+          const loaded = {
+            fullName: p.fullName || '',
+            headline: p.headline || '',
+            phone: p.phone || '',
+            location: p.location || '',
+            bio: p.bio || '',
+            links: p.links || [],
+            experiences: p.experiences || [],
+            educations: p.educations || [],
+            certifications: p.certifications || [],
+            skills: p.skills || [],
+            languages: p.languages || [],
+            projects: p.projects || [],
+            achievements: p.achievements || [],
+            references: p.references || [],
+          };
           setProfile(p);
-          setFullName(p.fullName || '');
-          setHeadline(p.headline || '');
-          setPhone(p.phone || '');
-          setLocation(p.location || '');
-          setBio(p.bio || '');
-          setLinks(p.links || []);
-          setExperiences(p.experiences || []);
-          setEducations(p.educations || []);
-          setCertifications(p.certifications || []);
-          setSkills(p.skills || []);
-          setLanguages(p.languages || []);
-          setProjects(p.projects || []);
-          setAchievements(p.achievements || []);
-          setReferences(p.references || []);
+          setFullName(loaded.fullName);
+          setHeadline(loaded.headline);
+          setPhone(loaded.phone);
+          setLocation(loaded.location);
+          setBio(loaded.bio);
+          setLinks(loaded.links);
+          setExperiences(loaded.experiences);
+          setEducations(loaded.educations);
+          setCertifications(loaded.certifications);
+          setSkills(loaded.skills);
+          setLanguages(loaded.languages);
+          setProjects(loaded.projects);
+          setAchievements(loaded.achievements);
+          setReferences(loaded.references);
+          setSavedForm(JSON.stringify(loaded));
         }
       } catch (err) {
         if (isMounted) {
@@ -119,23 +162,9 @@ export default function ProfilePage(): ReactElement {
     setStatusMessage(null);
 
     try {
-      const response = await apiClient.updateProfile({
-        fullName,
-        headline,
-        phone,
-        location,
-        bio,
-        links,
-        experiences,
-        educations,
-        certifications,
-        skills,
-        languages,
-        projects,
-        achievements,
-        references,
-      });
+      const response = await apiClient.updateProfile(form);
       setProfile(response.profile);
+      setSavedForm(serializedForm);
       setStatusMessage({ type: 'success', text: 'Perfil actualizado exitosamente.' });
     } catch (err) {
       setStatusMessage({
@@ -225,9 +254,16 @@ export default function ProfilePage(): ReactElement {
         </button>
       </div>
 
-      {statusMessage && (
+      {statusMessage && !(hasUnsavedChanges && statusMessage.type === 'success') && (
         <div className={`status-banner ${statusMessage.type}`}>
           {statusMessage.text}
+        </div>
+      )}
+
+      {hasUnsavedChanges && (
+        <div className="status-banner warning" role="status">
+          Tienes cambios sin guardar. Puedes cambiar de pestaña sin perderlos, pero pulsa
+          «Guardar Todo» antes de salir del perfil.
         </div>
       )}
 

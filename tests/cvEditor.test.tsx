@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../src/context/AuthContext';
 import Dashboard from '../src/pages/Dashboard';
 import CVEditor from '../src/pages/CVEditor';
-import { HashRouter } from 'react-router-dom';
+import TestRouter from './TestRouter';
 import { apiClient } from '../src/services/api/client';
 
 const mockNavigate = vi.fn();
@@ -56,9 +56,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <Dashboard />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -130,9 +130,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -204,9 +204,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -241,9 +241,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -295,9 +295,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -346,9 +346,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -459,9 +459,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -544,9 +544,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -640,9 +640,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -728,9 +728,9 @@ describe('Dashboard and CV Editor UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <CVEditor />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 

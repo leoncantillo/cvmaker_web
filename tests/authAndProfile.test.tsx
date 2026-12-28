@@ -4,7 +4,7 @@ import { AuthProvider } from '../src/context/AuthContext';
 import Login from '../src/pages/Login';
 import Register from '../src/pages/Register';
 import ProfilePage from '../src/pages/Profile';
-import { HashRouter } from 'react-router-dom';
+import TestRouter from './TestRouter';
 import { apiClient } from '../src/services/api/client';
 
 const mockNavigate = vi.fn();
@@ -34,9 +34,9 @@ describe('Frontend Auth & Profile UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <Login />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -64,9 +64,9 @@ describe('Frontend Auth & Profile UI', () => {
   it('validates password length and match in Register form', () => {
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <Register />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -134,9 +134,9 @@ describe('Frontend Auth & Profile UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <ProfilePage />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 
@@ -177,9 +177,9 @@ describe('Frontend Auth & Profile UI', () => {
 
     render(
       <AuthProvider>
-        <HashRouter>
+        <TestRouter>
           <ProfilePage />
-        </HashRouter>
+        </TestRouter>
       </AuthProvider>,
     );
 

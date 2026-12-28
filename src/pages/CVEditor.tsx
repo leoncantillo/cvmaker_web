@@ -48,6 +48,7 @@ import {
   normalizeSectionSide,
   type CVDesignCustomization,
 } from '../config/cv_design';
+import { useUnsavedChanges } from '../context/useUnsavedChanges';
 import CVPreviewSheet from '../components/CVPreviewSheet';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
@@ -56,6 +57,9 @@ import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
 import '../styles/CVEditor.scss';
 import '../styles/CVPreview.scss';
+
+const UNSAVED_MESSAGE =
+  'No se pudieron guardar los últimos cambios de este CV. Si sales ahora, se perderán. ¿Quieres salir?';
 
 export default function CVEditor(): ReactElement {
   const { id } = useParams<{ id: string }>();
@@ -80,6 +84,10 @@ export default function CVEditor(): ReactElement {
 
   const isInitialMount = useRef(true);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Save still waiting for the debounce, so leaving the editor can run it at once. */
+  const pendingSaveRef = useRef<(() => Promise<void>) | null>(null);
+
+  useUnsavedChanges(saveStatus === 'error', UNSAVED_MESSAGE);
 
   // Close kebab menu on outside click or escape
   useEffect(() => {
@@ -149,7 +157,8 @@ export default function CVEditor(): ReactElement {
       clearTimeout(saveTimeoutRef.current);
     }
 
-    saveTimeoutRef.current = setTimeout(async () => {
+    const save = async (): Promise<void> => {
+      pendingSaveRef.current = null;
       try {
         await apiClient.updateCV(id, {
           title,
@@ -163,7 +172,9 @@ export default function CVEditor(): ReactElement {
       } catch {
         setSaveStatus('error');
       }
-    }, 1000);
+    };
+    pendingSaveRef.current = save;
+    saveTimeoutRef.current = setTimeout(() => { void save(); }, 1000);
 
     return () => {
       if (saveTimeoutRef.current) {
@@ -171,6 +182,17 @@ export default function CVEditor(): ReactElement {
       }
     };
   }, [title, template, layout, customization, personalInfo, sections, id, isLoading]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent): void => {
+      if (pendingSaveRef.current) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      void pendingSaveRef.current?.();
+    };
+  }, []);
 
   const handlePrint = (): void => {
     window.print();

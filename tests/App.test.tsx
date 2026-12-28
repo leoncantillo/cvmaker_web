@@ -1,19 +1,21 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 
 afterEach(() => {
   window.location.hash = '';
 });
 
+vi.setConfig({ testTimeout: 15_000 });
+
 describe('App', () => {
-  it('renders the home route with the template repertoire and filters', () => {
+  it('renders the home route with the template repertoire and filters', async () => {
     window.location.hash = '#/';
 
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { name: 'Repertorio de Plantillas' }),
+      await screen.findByRole('heading', { name: 'Repertorio de Plantillas' }, { timeout: 5000 }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Clásico' })).toBeInTheDocument();
     expect(

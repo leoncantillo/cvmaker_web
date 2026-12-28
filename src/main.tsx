@@ -13,6 +13,15 @@ if (rootElement === null) {
   );
 }
 
+// A page opened before a new release asks for files that no longer exist: reload once to update it.
+const RELOADED_KEY = 'cvmaker_reloaded_at';
+window.addEventListener('vite:preloadError', (event) => {
+  if (Date.now() - Number(sessionStorage.getItem(RELOADED_KEY)) < 60_000) return;
+  sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
+
 createRoot(rootElement).render(
   <StrictMode>
     <App />

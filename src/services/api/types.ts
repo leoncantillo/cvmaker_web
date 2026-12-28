@@ -218,8 +218,20 @@ export interface CV extends Partial<CVPublication> {
 export interface PublicCV {
   template: string;
   design?: CVDesignCustomization | null;
-  personalInfo: Partial<CVPersonalInfo>;
+  /** Contact details are requested apart, when the visitor asks for them. */
+  hasContact: boolean;
+  personalInfo: Pick<Partial<CVPersonalInfo>, 'fullName' | 'headline' | 'location' | 'photoUrl' | 'links'>;
   sections: Pick<CVSection, 'id' | 'type' | 'title' | 'content' | 'items'>[];
+}
+
+export interface PublicContact {
+  email?: string;
+  phone?: string;
+  references: { name: string; contact: string }[];
+}
+
+export interface CVSavedResponse {
+  cv: Pick<CV, 'id' | 'updatedAt'>;
 }
 
 export interface PublicCVResponse {

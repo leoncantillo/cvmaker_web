@@ -15,8 +15,9 @@ import { formatPeriod } from '../config/dates';
 import { readLanguage } from '../config/languages';
 import { toWebUrl } from '../config/links';
 import { resolvePhotoUrl } from '../config/photos';
+import { useCopyProtection } from '../context/useCopyProtection';
 import { apiClient, ApiError } from '../services/api/client';
-import type { GenericSectionItem, PublicCV } from '../services/api/types';
+import type { GenericSectionItem, PublicContact, PublicCV } from '../services/api/types';
 import '../styles/PublicCV.scss';
 
 type PublicSection = PublicCV['sections'][number];
@@ -47,10 +48,10 @@ function TimelineItem({ item }: { item: GenericSectionItem }): ReactElement {
   );
 }
 
-function CardItem({ item, type }: { item: GenericSectionItem; type: string }): ReactElement {
+function CardItem({ item, type, contact }: { item: GenericSectionItem; type: string; contact?: string | undefined }): ReactElement {
   const projectUrl = type === 'projects' ? toWebUrl(item.url) : null;
   const credentialUrl = type === 'certifications' ? toWebUrl(item.credentialUrl) : null;
-  const detail = [item.issuer || item.relationship, item.company, item.date || item.issueDate, item.contact]
+  const detail = [item.issuer || item.relationship, item.company, item.date || item.issueDate, contact]
     .filter(Boolean)
     .join(' · ');
 
@@ -65,7 +66,7 @@ function CardItem({ item, type }: { item: GenericSectionItem; type: string }): R
   );
 }
 
-function SectionContent({ section }: { section: PublicSection }): ReactElement {
+function SectionContent({ section, contact }: { section: PublicSection; contact: PublicContact | null }): ReactElement {
   const items = section.items ?? [];
 
   switch (section.type) {
@@ -89,7 +90,18 @@ function SectionContent({ section }: { section: PublicSection }): ReactElement {
     default:
       return (
         <ul className="public-cards">
-          {items.map((item, i) => <CardItem key={i} item={item} type={section.type} />)}
+          {items.map((item, i) => (
+            <CardItem
+              key={i}
+              item={item}
+              type={section.type}
+              contact={
+                section.type === 'references'
+                  ? contact?.references.find(({ name }) => name === item.name?.trim())?.contact
+                  : undefined
+              }
+            />
+          ))}
         </ul>
       );
   }
@@ -99,8 +111,23 @@ function hasContent(section: PublicSection): boolean {
   return Boolean(section.content?.trim()) || (section.items?.length ?? 0) > 0;
 }
 
-function LandingPage({ cv }: { cv: PublicCV }): ReactElement {
-  const { fullName, headline, location, email, phone, links = [] } = cv.personalInfo;
+function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement {
+  useCopyProtection();
+  const { fullName, headline, location, links = [] } = cv.personalInfo;
+  const [contact, setContact] = useState<PublicContact | null>(null);
+  const [contactStatus, setContactStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const { email, phone } = contact ?? {};
+
+  const showContact = async (): Promise<void> => {
+    setContactStatus('loading');
+    try {
+      setContact((await apiClient.getPublicContact(slug)).contact);
+      setContactStatus('idle');
+    } catch {
+      setContactStatus('error');
+    }
+  };
+
   const { accentColor } = normalizeCustomization(cv.design);
   const accent = accentColor ?? getDefaultAccent(normalizeCVDesign(cv.template, undefined).template);
   const photo = resolvePhotoUrl(cv.personalInfo.photoUrl);
@@ -111,54 +138,72 @@ function LandingPage({ cv }: { cv: PublicCV }): ReactElement {
   } as CSSProperties;
 
   return (
-    <div className="public-cv" style={style}>
-      <header className={`public-hero ${needsDarkText(accent) ? 'public-hero--light' : ''}`}>
-        <div className="public-hero-inner">
-          <div>
-            <h1>{fullName || 'Currículum'}</h1>
-            {headline && <p className="public-headline">{headline}</p>}
-            {location && (
-              <p className="public-location">
-                <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" /> {location}
-              </p>
-            )}
-            <div className="public-contact">
-              {email && (
-                <a className="public-cta" href={`mailto:${email}`}>
-                  <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /> Escríbeme
-                </a>
+    <>
+      <p className="public-print-notice">Este currículum solo se puede ver en línea.</p>
+      <div className="public-cv" style={style}>
+        <header className={`public-hero ${needsDarkText(accent) ? 'public-hero--light' : ''}`}>
+          <div className="public-hero-inner">
+            <div>
+              <h1>{fullName || 'Currículum'}</h1>
+              {headline && <p className="public-headline">{headline}</p>}
+              {location && (
+                <p className="public-location">
+                  <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" /> {location}
+                </p>
               )}
-              {phone && (
-                <a href={`tel:${phone.replace(/\s+/g, '')}`}>
-                  <FontAwesomeIcon icon={faPhone} aria-hidden="true" /> {phone}
-                </a>
+              <div className="public-contact">
+                {cv.hasContact && !contact && (
+                  <button
+                    type="button"
+                    className="public-cta"
+                    disabled={contactStatus === 'loading'}
+                    onClick={() => { void showContact(); }}
+                  >
+                    <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />{' '}
+                    {contactStatus === 'loading' ? 'Cargando...' : 'Ver contacto'}
+                  </button>
+                )}
+                {email && (
+                  <a className="public-cta" href={`mailto:${email}`}>
+                    <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /> {email}
+                  </a>
+                )}
+                {phone && (
+                  <a href={`tel:${phone.replace(/\s+/g, '')}`}>
+                    <FontAwesomeIcon icon={faPhone} aria-hidden="true" /> {phone}
+                  </a>
+                )}
+                {links.map((link, i) => {
+                  const url = toWebUrl(link.url);
+                  return url && (
+                    <a key={i} href={url} target="_blank" rel="noreferrer">{link.label || link.url}</a>
+                  );
+                })}
+              </div>
+              {contactStatus === 'error' && (
+                <p className="public-contact-error" role="alert">
+                  No se pudo cargar el contacto. Inténtalo de nuevo en unos minutos.
+                </p>
               )}
-              {links.map((link, i) => {
-                const url = toWebUrl(link.url);
-                return url && (
-                  <a key={i} href={url} target="_blank" rel="noreferrer">{link.label || link.url}</a>
-                );
-              })}
             </div>
+            {photo && <img src={photo} alt={fullName ? `Foto de ${fullName}` : 'Foto'} />}
           </div>
-          {photo && <img src={photo} alt={fullName ? `Foto de ${fullName}` : 'Foto'} />}
-        </div>
-      </header>
+        </header>
 
-      <main className="public-main">
-        {cv.sections.filter(hasContent).map((section) => (
-          <section key={section.id} className={`public-section public-section--${section.type}`}>
-            <h2>{section.title}</h2>
-            <SectionContent section={section} />
-          </section>
-        ))}
-      </main>
+        <main className="public-main">
+          {cv.sections.filter(hasContent).map((section) => (
+            <section key={section.id} className={`public-section public-section--${section.type}`}>
+              <h2>{section.title}</h2>
+              <SectionContent section={section} contact={contact} />
+            </section>
+          ))}
+        </main>
 
-      <footer className="public-footer">
-        {email && <p>¿Hablamos? <a href={`mailto:${email}`}>{email}</a></p>}
-        <a href="#/">Creado con CVmaker</a>
-      </footer>
-    </div>
+        <footer className="public-footer">
+          <a href="#/">Creado con CVmaker</a>
+        </footer>
+      </div>
+    </>
   );
 }
 
@@ -205,7 +250,7 @@ export default function PublicCVPage(): ReactElement {
     };
   }, [fullName]);
 
-  if (cv) return <LandingPage cv={cv} />;
+  if (cv) return <LandingPage key={slug} cv={cv} slug={slug} />;
 
   return (
     <main className="public-status" role="status">

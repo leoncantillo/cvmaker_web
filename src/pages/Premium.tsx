@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { Link } from 'react-router-dom';
+import LegalConsent from '../components/LegalConsent';
 import { describePlan, formatPrice, FREE_ACCOUNT_DAYS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { useProducts } from '../context/useProducts';
@@ -33,6 +34,7 @@ export default function PremiumPage(): ReactElement {
   const { user } = useAuth();
   const { products, hasFailed } = useProducts();
   const [isPaying, setIsPaying] = useState(false);
+  const [hasAccepted, setHasAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleBuy = async (product: 'pass' | 'lifetime'): Promise<void> => {
@@ -81,6 +83,7 @@ export default function PremiumPage(): ReactElement {
           {products?.isAvailable === false && <p className="status-banner warning">Premium estará a la venta pronto.</p>}
           {products?.isAvailable && (
             <>
+              {user && <LegalConsent isAccepted={hasAccepted} onChange={setHasAccepted} />}
               <div className="premium-offers">
                 {OFFERS.map(({ product, name, detail }) => (
                   <article key={product} className="premium-offer">
@@ -91,7 +94,7 @@ export default function PremiumPage(): ReactElement {
                       <button
                         type="button"
                         className="btn-primary"
-                        disabled={isPaying}
+                        disabled={isPaying || !hasAccepted}
                         aria-label={`Comprar ${name}`}
                         onClick={() => { void handleBuy(product); }}
                       >

@@ -168,3 +168,18 @@ label.button:focus-within {
     margin: 0.25rem;
   }
 }
+
+.legal-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  text-align: left;
+  line-height: 1.5;
+
+  input {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.2rem 0 0;
+  }
+}

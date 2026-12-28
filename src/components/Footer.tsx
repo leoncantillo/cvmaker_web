@@ -16,6 +16,8 @@ export default function Footer(): ReactElement {
         <FontAwesomeIcon icon={faCrown} />
         <span>Ver premium</span>
       </Link>
+      <a href="terminos.html">Términos</a>
+      <a href="privacidad.html">Privacidad</a>
     </footer>
   );
 }

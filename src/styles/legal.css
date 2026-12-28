@@ -1,0 +1,37 @@
+/* The legal pages do not load the app, so they have their own styles. */
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+body {
+  margin: 0;
+  background: light-dark(#f8fafc, #18181b);
+  color: light-dark(#1e293b, #f4f4f5);
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  line-height: 1.2;
+}
+
+h2 {
+  margin-top: 2.25rem;
+  font-size: 1.3rem;
+}
+
+li {
+  margin-bottom: 0.4rem;
+}
+
+a {
+  color: light-dark(#4338ca, #a5b4fc);
+}

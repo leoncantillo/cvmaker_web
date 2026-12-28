@@ -81,6 +81,7 @@ describe('Frontend Auth & Profile UI', () => {
       target: { value: 'short' },
     });
 
+    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Crear Cuenta' }));
 
     expect(screen.getByText('La contraseña debe tener al menos 8 caracteres.')).toBeInTheDocument();

@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import LegalConsent from '../components/LegalConsent';
 import { FREE_ACCOUNT_DAYS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { ApiError } from '../services/api/client';
@@ -9,6 +10,7 @@ export default function Register(): ReactElement {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [hasAccepted, setHasAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -91,6 +93,8 @@ export default function Register(): ReactElement {
           La cuenta gratis guarda un CV y te permite compartirlo. Se borra tras {FREE_ACCOUNT_DAYS} días sin que
           entres ni reciba visitas.
         </p>
+
+        <LegalConsent isAccepted={hasAccepted} onChange={setHasAccepted} />
 
         <button type="submit" disabled={isSubmitting} className="btn-primary">
           {isSubmitting ? 'Registrando...' : 'Crear Cuenta'}

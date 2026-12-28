@@ -5,6 +5,7 @@ import {
   type FormEvent,
   type ReactElement,
 } from 'react';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlus,
@@ -249,7 +250,11 @@ export default function ProfilePage(): ReactElement {
         <div>
           <h2>Mi Perfil Profesional</h2>
           <p className="user-email-badge">Cuenta: <strong>{user?.email}</strong></p>
-          {user && <p className="plan-label">{describePlan(user.plan)}</p>}
+          {user && (
+            <p className="plan-label">
+              {describePlan(user.plan)}{!user.plan.isLifetime && <> · <Link to="/premium">Ver premium</Link></>}
+            </p>
+          )}
         </div>
         <button
           type="button"

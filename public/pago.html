@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>CVmaker</title>
+    <script>
+      // Wompi adds ?id= to the address, and the pages of the app live after the #
+      var id = new URLSearchParams(location.search).get('id');
+      location.replace('./#/pago' + (id ? '?transaction=' + encodeURIComponent(id) : ''));
+    </script>
+  </head>
+  <body>
+    <p>Comprobando tu pago...</p>
+  </body>
+</html>

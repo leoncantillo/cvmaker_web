@@ -255,6 +255,37 @@ export interface PdfDownloadResponse {
   download: PdfDownload;
 }
 
+export type Product = 'download' | 'pass' | 'lifetime' | 'coffee';
+
+/** Prices in Colombian pesos. */
+export interface ProductsResponse {
+  isAvailable: boolean;
+  prices: Record<Exclude<Product, 'coffee'>, number>;
+  coffee: number[];
+}
+
+export interface PurchaseRequest {
+  product: Product;
+  /** Only for a coffee */
+  amount?: number;
+  cvId?: string | undefined;
+  guestCode?: string | undefined;
+}
+
+export interface PurchaseResponse {
+  reference: string;
+  /** Form to send to the page of Wompi */
+  checkout: { url: string; fields: Record<string, string> };
+}
+
+export interface PaymentStatusResponse {
+  payment: {
+    product: Product;
+    status: 'PENDING' | 'APPROVED' | 'DECLINED' | 'VOIDED' | 'ERROR';
+    cvId: string | null;
+  };
+}
+
 export interface CVSavedResponse {
   cv: Pick<CV, 'id' | 'updatedAt'>;
 }

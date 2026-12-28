@@ -17,6 +17,7 @@ export default function SignedIn({ children, plan = LIFETIME }: { children: Reac
         login: unused,
         register: unused,
         logout: () => undefined,
+        refreshUser: unused,
       }}
     >
       {children}

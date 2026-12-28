@@ -213,6 +213,17 @@ describe('Dashboard and CV Editor UI', () => {
     fireEvent.change(await screen.findByLabelText('Ubicación'), { target: { value: 'Cali' } });
     expect(screen.getByText('Cali')).toHaveClass('a4-item-location');
     expect(screen.getByText('Dic 2022')).toBeInTheDocument();
+
+    const block = document.getElementById('editor-block-sec-edu');
+    fireEvent.click(screen.getByRole('button', { name: 'Maximizar Formación' }));
+    expect(block).toHaveClass('is-maximized');
+    expect(screen.getByLabelText('Ubicación')).toHaveValue('Cali');
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar plantilla' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByText(/Elegir estilo visual/)).not.toBeInTheDocument();
+    expect(block).toHaveClass('is-maximized');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(block).not.toHaveClass('is-maximized');
   });
 
   it('allows right clicking on section header to open context menu', async () => {

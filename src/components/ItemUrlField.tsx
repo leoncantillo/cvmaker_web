@@ -1,18 +1,19 @@
 import { useId, type ReactElement } from 'react';
 import { toWebUrl } from '../config/links';
 
-interface CredentialUrlFieldProps {
+interface ItemUrlFieldProps {
+  label: string;
   value: string;
   onChange: (value: string) => void;
 }
 
-export default function CredentialUrlField({ value, onChange }: CredentialUrlFieldProps): ReactElement {
+export default function ItemUrlField({ label, value, onChange }: ItemUrlFieldProps): ReactElement {
   const id = useId();
   const isInvalid = value.trim() !== '' && toWebUrl(value) === null;
 
   return (
     <div className="form-group">
-      <label htmlFor={id}>Enlace del certificado (opcional)</label>
+      <label htmlFor={id}>{label}</label>
       <input
         id={id}
         type="url"
@@ -25,7 +26,7 @@ export default function CredentialUrlField({ value, onChange }: CredentialUrlFie
       />
       <small id={`${id}-hint`} className={isInvalid ? 'form-hint invalid' : 'form-hint'}>
         {isInvalid
-          ? 'Escribe una dirección web completa, por ejemplo https://ejemplo.com/certificado'
+          ? 'Escribe una dirección web completa, por ejemplo https://ejemplo.com/pagina'
           : 'Se ve en pantalla, pero no al imprimir ni en el PDF.'}
       </small>
     </div>

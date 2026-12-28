@@ -117,7 +117,8 @@
       page-break-after: avoid;
     }
 
-    .a4-credential-link {
+    .a4-item-link {
+      overflow-wrap: anywhere;
       color: var(--cv-accent-strong) !important;
       font-size: 9pt;
       font-weight: 600;

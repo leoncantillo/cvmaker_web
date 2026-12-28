@@ -50,8 +50,9 @@ import {
 } from '../config/cv_design';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
 import CVPreviewSheet from '../components/CVPreviewSheet';
-import CredentialUrlField from '../components/CredentialUrlField';
+import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
+import MaximizeButton from '../components/MaximizeButton';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
 import TemplatePickerModal from '../components/TemplatePickerModal';
@@ -60,6 +61,9 @@ import { apiClient, ApiError } from '../services/api/client';
 import type { CVPersonalInfo, CVSection, GenericSectionItem } from '../services/api/types';
 import '../styles/CVEditor.scss';
 import '../styles/CVPreview.scss';
+
+const PERSONAL_INFO_BLOCK = 'personal-info';
+const DESIGN_BLOCK = 'design';
 
 const UNSAVED_MESSAGE =
   'No se pudieron guardar los últimos cambios de este CV. Si sales ahora, se perderán. ¿Quieres salir?';
@@ -83,6 +87,8 @@ export default function CVEditor(): ReactElement {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [openMenuIdx, setOpenMenuIdx] = useState<number | null>(null);
+  /** Id of the editor block shown full screen. */
+  const [maximizedId, setMaximizedId] = useState<string | null>(null);
   const [isTemplatePickerOpen, setIsTemplatePickerOpen] = useState<boolean>(false);
 
   const isInitialMount = useRef(true);
@@ -109,6 +115,28 @@ export default function CVEditor(): ReactElement {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (maximizedId === null || isTemplatePickerOpen) return;
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      // Escape closes an open menu or the template picker first
+      if (e.key === 'Escape' && openMenuIdx === null) setMaximizedId(null);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [maximizedId, openMenuIdx, isTemplatePickerOpen]);
+
+  // The panel shrinks while a block is maximized, so its scroll position is lost.
+  useEffect(() => {
+    if (maximizedId === null) return;
+    return () => {
+      document.getElementById(`editor-block-${maximizedId}`)?.scrollIntoView({ block: 'nearest' });
+    };
+  }, [maximizedId]);
+
+  const toggleMaximized = (blockId: string): void => {
+    setMaximizedId((current) => (current === blockId ? null : blockId));
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -365,11 +393,21 @@ export default function CVEditor(): ReactElement {
       <div className="editor-split-container">
         {/* Left Side: Form Editor (Hidden when printing) */}
         <div className="editor-panel no-print">
-          <div className="editor-card">
-            <h3>
-              <FontAwesomeIcon icon={faUser} />
-              <span>Información Personal</span>
-            </h3>
+          <div
+            id={`editor-block-${PERSONAL_INFO_BLOCK}`}
+            className={`editor-card ${maximizedId === PERSONAL_INFO_BLOCK ? 'is-maximized' : ''}`}
+          >
+            <div className="card-header-flex">
+              <h3>
+                <FontAwesomeIcon icon={faUser} />
+                <span>Información Personal</span>
+              </h3>
+              <MaximizeButton
+                sectionTitle="Información Personal"
+                isMaximized={maximizedId === PERSONAL_INFO_BLOCK}
+                onToggle={() => toggleMaximized(PERSONAL_INFO_BLOCK)}
+              />
+            </div>
             <div className="form-group">
               <label>Nombre Completo</label>
               <input
@@ -418,11 +456,21 @@ export default function CVEditor(): ReactElement {
           </div>
 
           {/* Design Selector: visual style and layout are independent */}
-          <div className="editor-card">
-            <h3>
-              <FontAwesomeIcon icon={faPalette} />
-              <span>Diseño del Currículum</span>
-            </h3>
+          <div
+            id={`editor-block-${DESIGN_BLOCK}`}
+            className={`editor-card ${maximizedId === DESIGN_BLOCK ? 'is-maximized' : ''}`}
+          >
+            <div className="card-header-flex">
+              <h3>
+                <FontAwesomeIcon icon={faPalette} />
+                <span>Diseño del Currículum</span>
+              </h3>
+              <MaximizeButton
+                sectionTitle="Diseño del Currículum"
+                isMaximized={maximizedId === DESIGN_BLOCK}
+                onToggle={() => toggleMaximized(DESIGN_BLOCK)}
+              />
+            </div>
 
             <div className="design-group">
               <h4 className="design-group-title">Estilo visual</h4>
@@ -655,7 +703,10 @@ export default function CVEditor(): ReactElement {
             {sections.map((sec, idx) => (
               <div
                 key={sec.id || idx}
-                className={`section-editor-block ${sec.visible === false ? 'section-hidden' : ''}`}
+                id={`editor-block-${sec.id || idx}`}
+                className={`section-editor-block ${sec.visible === false ? 'section-hidden' : ''} ${
+                  maximizedId === (sec.id || String(idx)) && sec.visible !== false ? 'is-maximized' : ''
+                }`}
               >
                 {/* Section Header with Right Click and Kebab options */}
                 <div
@@ -728,6 +779,14 @@ export default function CVEditor(): ReactElement {
                       </span>
                     )}
                   </div>
+
+                  {sec.visible !== false && (
+                    <MaximizeButton
+                      sectionTitle={sec.title}
+                      isMaximized={maximizedId === (sec.id || String(idx))}
+                      onToggle={() => toggleMaximized(sec.id || String(idx))}
+                    />
+                  )}
 
                   {/* Kebab / Context dropdown menu */}
                   <div
@@ -1333,13 +1392,28 @@ export default function CVEditor(): ReactElement {
                               </div>
                             )}
                             {sec.type === 'certifications' && (
-                              <CredentialUrlField
+                              <ItemUrlField
+                                label="Enlace del certificado (opcional)"
                                 value={item.credentialUrl || ''}
                                 onChange={(credentialUrl) => {
                                   const copy = [...sections];
                                   const s = copy[idx];
                                   if (s && s.items) {
                                     s.items[itemIdx] = { ...s.items[itemIdx], credentialUrl };
+                                    setSections(copy);
+                                  }
+                                }}
+                              />
+                            )}
+                            {sec.type === 'projects' && (
+                              <ItemUrlField
+                                label="Enlace del proyecto (opcional)"
+                                value={item.url || ''}
+                                onChange={(url) => {
+                                  const copy = [...sections];
+                                  const s = copy[idx];
+                                  if (s && s.items) {
+                                    s.items[itemIdx] = { ...s.items[itemIdx], url };
                                     setSections(copy);
                                   }
                                 }}

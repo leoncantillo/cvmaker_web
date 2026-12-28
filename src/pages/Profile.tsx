@@ -13,6 +13,7 @@ import {
   faFloppyDisk,
   faCamera,
 } from '@fortawesome/free-solid-svg-icons';
+import PeriodFields from '../components/PeriodFields';
 import { env } from '../config/env';
 import { useAuth } from '../context/useAuth';
 import { apiClient, ApiError } from '../services/api/client';
@@ -437,7 +438,7 @@ export default function ProfilePage(): ReactElement {
                 className="btn-secondary"
               >
                 <FontAwesomeIcon icon={faPlus} />
-                <span>+ Añadir Enlace</span>
+                <span>Añadir Enlace</span>
               </button>
             </div>
           </div>
@@ -495,40 +496,29 @@ export default function ProfilePage(): ReactElement {
                     />
                   </div>
                 </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Fecha Inicio</label>
-                    <input
-                      type="text"
-                      value={exp.startDate || ''}
-                      onChange={(e) => {
-                        const copy = [...experiences];
-                        const item = copy[idx];
-                        if (item) {
-                          copy[idx] = { ...item, startDate: e.target.value };
-                          setExperiences(copy);
-                        }
-                      }}
-                      placeholder="Ej. 2021-01"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Fecha Fin</label>
-                    <input
-                      type="text"
-                      value={exp.endDate || ''}
-                      onChange={(e) => {
-                        const copy = [...experiences];
-                        const item = copy[idx];
-                        if (item) {
-                          copy[idx] = { ...item, endDate: e.target.value };
-                          setExperiences(copy);
-                        }
-                      }}
-                      placeholder="Ej. 2024-05 o Actual"
-                    />
-                  </div>
+                <div className="form-group">
+                  <label htmlFor={`exp-location-${idx}`}>Ubicación (opcional)</label>
+                  <input
+                    id={`exp-location-${idx}`}
+                    type="text"
+                    value={exp.location || ''}
+                    onChange={(e) =>
+                      setExperiences(
+                        experiences.map((item, i) =>
+                          i === idx ? { ...item, location: e.target.value } : item,
+                        ),
+                      )
+                    }
+                    placeholder="Ej. Medellín, Antioquia o Remoto"
+                  />
                 </div>
+                <PeriodFields
+                  value={exp}
+                  currentLabel="Trabajo aquí actualmente"
+                  onChange={(changes) =>
+                    setExperiences(experiences.map((item, i) => (i === idx ? { ...item, ...changes } : item)))
+                  }
+                />
                 <div className="form-group">
                   <label>Descripción y logros</label>
                   <textarea
@@ -558,7 +548,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Experiencia</span>
+              <span>Añadir Experiencia</span>
             </button>
           </div>
         )}
@@ -615,24 +605,29 @@ export default function ProfilePage(): ReactElement {
                     />
                   </div>
                 </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Periodo</label>
-                    <input
-                      type="text"
-                      value={edu.startDate || ''}
-                      onChange={(e) => {
-                        const copy = [...educations];
-                        const item = copy[idx];
-                        if (item) {
-                          copy[idx] = { ...item, startDate: e.target.value };
-                          setEducations(copy);
-                        }
-                      }}
-                      placeholder="Ej. 2018 - 2022"
-                    />
-                  </div>
+                <div className="form-group">
+                  <label htmlFor={`edu-location-${idx}`}>Ubicación (opcional)</label>
+                  <input
+                    id={`edu-location-${idx}`}
+                    type="text"
+                    value={edu.location || ''}
+                    onChange={(e) =>
+                      setEducations(
+                        educations.map((item, i) =>
+                          i === idx ? { ...item, location: e.target.value } : item,
+                        ),
+                      )
+                    }
+                    placeholder="Ej. Barranquilla, Atlántico o Virtual"
+                  />
                 </div>
+                <PeriodFields
+                  value={edu}
+                  currentLabel="Estudio aquí actualmente"
+                  onChange={(changes) =>
+                    setEducations(educations.map((item, i) => (i === idx ? { ...item, ...changes } : item)))
+                  }
+                />
               </div>
             ))}
             <button
@@ -646,7 +641,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Educación</span>
+              <span>Añadir Educación</span>
             </button>
           </div>
         )}
@@ -711,7 +706,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Habilidad</span>
+              <span>Añadir Habilidad</span>
             </button>
           </div>
         )}
@@ -781,7 +776,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Certificación</span>
+              <span>Añadir Certificación</span>
             </button>
           </div>
         )}
@@ -840,7 +835,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Idioma</span>
+              <span>Añadir Idioma</span>
             </button>
           </div>
         )}
@@ -923,7 +918,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Proyecto</span>
+              <span>Añadir Proyecto</span>
             </button>
           </div>
         )}
@@ -982,7 +977,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Logro</span>
+              <span>Añadir Logro</span>
             </button>
           </div>
         )}
@@ -1068,7 +1063,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Referencia</span>
+              <span>Añadir Referencia</span>
             </button>
           </div>
         )}

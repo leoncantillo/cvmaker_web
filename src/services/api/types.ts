@@ -51,6 +51,7 @@ export interface EducationItem {
   institution: string;
   degree: string;
   fieldOfStudy?: string;
+  location?: string;
   startDate?: string;
   endDate?: string | null;
   current?: boolean;
@@ -148,9 +149,10 @@ export interface GenericSectionItem {
   id?: string;
   role?: string;
   company?: string;
-  period?: string;
+  location?: string;
   startDate?: string;
   endDate?: string | null;
+  current?: boolean;
   description?: string;
   institution?: string;
   degree?: string;

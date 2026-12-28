@@ -52,12 +52,13 @@
         color: #1f2937 !important;
       }
 
-      .a4-item-company {
-        color: #6b7280 !important;
+      /* The default accent of this template is too light for text. */
+      .a4-item-location {
+        color: var(--cv-accent-strong) !important;
       }
 
       .a4-item-date {
-        color: #9ca3af !important;
+        color: #4b5563 !important;
       }
     }
 

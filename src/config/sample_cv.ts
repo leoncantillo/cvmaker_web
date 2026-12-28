@@ -37,7 +37,7 @@ export const SAMPLE_CV_DATA: SampleCVData = {
           role: 'Lead Product Designer',
           company: 'NubeTech Studio',
           startDate: '2023',
-          endDate: 'Actual',
+          current: true,
           description:
             'Dirección del sistema de diseño multi-marca y mejora de conversión en el flujo principal (+24%).',
         },

@@ -99,6 +99,10 @@
     }
 
     .a4-sidebar {
+      .a4-item-heading .a4-item-location {
+        color: var(--cv-accent) !important;
+      }
+
       order: 2;
       padding: 0;
       background: var(--cv-sidebar-bg);
@@ -154,6 +158,10 @@
         align-items: flex-start;
         gap: 1px;
 
+        &:has(.a4-item-date) {
+          display: flex;
+        }
+
         .a4-item-role {
           color: #111111 !important;
           font-size: 10pt;
@@ -169,8 +177,6 @@
 
         .a4-item-date {
           margin-left: 0;
-          color: #374151 !important;
-          font-size: 8.5pt;
         }
       }
     }

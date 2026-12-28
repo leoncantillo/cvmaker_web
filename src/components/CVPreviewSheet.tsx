@@ -10,7 +10,7 @@ import { resolvePhotoUrl } from '../config/photos';
 import RichText from './RichText';
 import { formatPeriod } from '../config/dates';
 import { toWebUrl } from '../config/links';
-import { groupSkills } from '../config/skills';
+import { sortSkills } from '../config/skills';
 import type { CVLayoutId, CVTemplateId } from '../config/cv_templates';
 import {
   DEFAULT_CV_CUSTOMIZATION,
@@ -143,15 +143,20 @@ export default function CVPreviewSheet({
       )}
 
       {sec.type === 'skills' && Array.isArray(sec.items) && (
-        <div className="a4-skill-groups">
-          {groupSkills(sec.items).map(({ category, skills }) => (
-            <ul key={category} className="a4-skills-list">
-              {skills.map((skill, i) => (
-                <li key={i} className={`a4-skill-tag a4-skill-${category} skill-${category}`}>{skill.name}</li>
-              ))}
-            </ul>
-          ))}
-        </div>
+        <ul className="a4-skills-list">
+          {sortSkills(sec.items).map((sk: GenericSectionItem, i: number) => {
+            const isSoft = sk.category === 'soft';
+            const categoryClass = isSoft
+              ? 'a4-skill-soft skill-soft'
+              : 'a4-skill-technical skill-technical';
+
+            return (
+              <li key={i} className={`a4-skill-tag ${categoryClass}`}>
+                {sk.name}
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {!['summary', 'custom', 'experience', 'education', 'skills'].includes(

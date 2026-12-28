@@ -1,15 +1,8 @@
 import type { CVSection } from '../services/api/types';
 
-export type SkillCategory = 'technical' | 'soft';
-
 interface Skill {
   name?: string;
-  category?: SkillCategory;
-}
-
-/** Older skills have no category; they are shown as technical. */
-export function skillCategory({ category }: Skill): SkillCategory {
-  return category === 'soft' ? 'soft' : 'technical';
+  category?: 'technical' | 'soft';
 }
 
 function compareNames(a: Skill, b: Skill): number {
@@ -19,19 +12,11 @@ function compareNames(a: Skill, b: Skill): number {
   return first.localeCompare(second, 'es', { sensitivity: 'base', numeric: true });
 }
 
-/** Technical ones first, each group in alphabetical order. */
+/** Technical ones first and then the soft ones, both in alphabetical order. */
 export function sortSkills<T extends Skill>(skills: T[]): T[] {
   return [...skills].sort(
-    (a, b) => Number(skillCategory(a) === 'soft') - Number(skillCategory(b) === 'soft') || compareNames(a, b),
+    (a, b) => Number(a.category === 'soft') - Number(b.category === 'soft') || compareNames(a, b),
   );
-}
-
-/** Groups to show, without the ones that are empty or the skills without a name. */
-export function groupSkills<T extends Skill>(skills: T[]): { category: SkillCategory; skills: T[] }[] {
-  const named = sortSkills(skills.filter(({ name }) => name?.trim()));
-  return (['technical', 'soft'] as const)
-    .map((category) => ({ category, skills: named.filter((skill) => skillCategory(skill) === category) }))
-    .filter((group) => group.skills.length > 0);
 }
 
 export function sortSkillSections(sections: CVSection[]): CVSection[] {

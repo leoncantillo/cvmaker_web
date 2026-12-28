@@ -58,7 +58,6 @@ import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import MaximizeButton from '../components/MaximizeButton';
 import ShareModal from '../components/ShareModal';
-import SkillsEditor from '../components/SkillsEditor';
 import PersonalExtras from '../components/PersonalExtras';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
@@ -1203,14 +1202,93 @@ export default function CVEditor(): ReactElement {
                       </div>
                     )}
 
+                    {/* Skills with Technical vs Soft category & compact remove */}
                     {sec.type === 'skills' && (
-                      <SkillsEditor<GenericSectionItem>
-                        skills={sec.items ?? []}
-                        createSkill={(category) => ({ name: '', category })}
-                        onChange={(items) => {
-                          setSections((current) => current.map((s, i) => (i === idx ? { ...s, items } : s)));
+                      <div
+                        className="skills-pill-editor"
+                        onBlur={(e) => {
+                          // Sorting while typing would move the field away from the cursor
+                          if (!e.currentTarget.contains(e.relatedTarget)) setSections(sortSkillSections);
                         }}
-                      />
+                      >
+                        {(sec.items || []).map((sk: GenericSectionItem, skIdx: number) => (
+                          <div
+                            key={skIdx}
+                            className={`skill-chip ${sk.category === 'soft' ? 'chip-soft' : 'chip-technical'}`}
+                          >
+                            <input
+                              type="text"
+                              className="skill-chip-input"
+                              value={sk.name || ''}
+                              onChange={(e) => {
+                                const copy = [...sections];
+                                const s = copy[idx];
+                                if (s && s.items) {
+                                  s.items[skIdx] = { ...s.items[skIdx], name: e.target.value };
+                                  setSections(copy);
+                                }
+                              }}
+                              placeholder="Habilidad"
+                            />
+                            <select
+                              className="skill-cat-select"
+                              value={sk.category || 'technical'}
+                              onChange={(e) => {
+                                const copy = [...sections];
+                                const s = copy[idx];
+                                if (s && s.items) {
+                                  s.items[skIdx] = {
+                                    ...s.items[skIdx],
+                                    category: e.target.value as 'technical' | 'soft',
+                                  };
+                                  setSections(copy);
+                                }
+                              }}
+                              title="Categoría de habilidad"
+                            >
+                              <option value="technical">Técnica</option>
+                              <option value="soft">Blanda</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const copy = [...sections];
+                                const s = copy[idx];
+                                if (s) {
+                                  copy[idx] = {
+                                    ...s,
+                                    items: (s.items || []).filter((_: GenericSectionItem, i: number) => i !== skIdx),
+                                  };
+                                  setSections(copy);
+                                }
+                              }}
+                              className="btn-remove-compact"
+                              title="Eliminar habilidad"
+                              aria-label="Eliminar habilidad"
+                            >
+                              <FontAwesomeIcon icon={faTrashCan} />
+                            </button>
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const copy = [...sections];
+                            const s = copy[idx];
+                            if (s) {
+                              copy[idx] = {
+                                ...s,
+                                items: [...(s.items || []), { name: '', category: 'technical' }],
+                              };
+                              setSections(copy);
+                            }
+                          }}
+                          className="btn-secondary btn-sm"
+                        >
+                          <FontAwesomeIcon icon={faPlus} />
+                          <span>Añadir Habilidad</span>
+                        </button>
+                      </div>
                     )}
 
                     {/* Professional references */}

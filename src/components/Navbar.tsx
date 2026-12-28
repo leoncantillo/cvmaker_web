@@ -13,6 +13,7 @@ import {
   faSun,
   faMoon,
 } from '@fortawesome/free-solid-svg-icons';
+import { confirmLeave } from '../services/unsavedChanges';
 import { useAuth } from '../context/useAuth';
 import { useTheme } from '../context/useTheme';
 import '../styles/Navbar.scss';
@@ -23,6 +24,7 @@ function Navbar(): ReactElement {
   const navigate = useNavigate();
 
   const handleLogout = (): void => {
+    if (!confirmLeave()) return;
     logout();
     void navigate('/login');
   };

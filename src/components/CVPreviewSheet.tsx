@@ -7,6 +7,7 @@ import {
   faPhone,
 } from '@fortawesome/free-solid-svg-icons';
 import { env } from '../config/env';
+import RichText from './RichText';
 import { formatPeriod } from '../config/dates';
 import type { CVLayoutId, CVTemplateId } from '../config/cv_templates';
 import {
@@ -94,7 +95,7 @@ export default function CVPreviewSheet({
       <h2 className="a4-section-title">{sec.title}</h2>
 
       {(sec.type === 'summary' || sec.type === 'custom') && sec.content && (
-        <p className="a4-section-text">{sec.content}</p>
+        <RichText className="a4-section-text" value={sec.content} />
       )}
 
       {sec.type === 'experience' && Array.isArray(sec.items) && (
@@ -114,7 +115,7 @@ export default function CVPreviewSheet({
                 </span>
               </div>
               {item.description && (
-                <p className="a4-item-desc">{item.description}</p>
+                <RichText className="a4-item-desc" value={item.description} />
               )}
             </div>
           ))}
@@ -138,7 +139,7 @@ export default function CVPreviewSheet({
                 </span>
               </div>
               {item.description && (
-                <p className="a4-item-desc">{item.description}</p>
+                <RichText className="a4-item-desc" value={item.description} />
               )}
             </div>
           ))}
@@ -185,7 +186,7 @@ export default function CVPreviewSheet({
                   </span>
                 </div>
                 {item.description && (
-                  <p className="a4-item-desc">{item.description}</p>
+                  <RichText className="a4-item-desc" value={item.description} />
                 )}
               </div>
             ))}

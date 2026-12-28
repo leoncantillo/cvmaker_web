@@ -1,5 +1,11 @@
 import type { ReactElement } from 'react';
-import { HashRouter as Router, Route, Routes } from 'react-router-dom';
+import {
+  createHashRouter,
+  createRoutesFromElements,
+  Outlet,
+  Route,
+  RouterProvider,
+} from 'react-router-dom';
 import Layout from './components/Layout';
 import Navbar from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -13,53 +19,64 @@ import ProfilePage from './pages/Profile';
 import Register from './pages/Register';
 import './styles/App.scss';
 
+function RootLayout(): ReactElement {
+  return (
+    <Layout>
+      <Navbar />
+      <main className="app-main-content">
+        <Outlet />
+      </main>
+    </Layout>
+  );
+}
+
+// A data router is required to intercept navigation when there are unsaved changes.
+const router = createHashRouter(
+  createRoutesFromElements(
+    <Route element={<RootLayout />}>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/cvs"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/cvs/:id"
+        element={
+          <ProtectedRoute>
+            <CVEditor />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ats"
+        element={
+          <ProtectedRoute>
+            <AtsAnalyzer />
+          </ProtectedRoute>
+        }
+      />
+    </Route>,
+  ),
+);
+
 function App(): ReactElement {
   return (
     <AuthProvider>
-      <Router>
-        <Layout>
-          <Navbar />
-          <main className="app-main-content">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <ProfilePage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/cvs"
-                element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/cvs/:id"
-                element={
-                  <ProtectedRoute>
-                    <CVEditor />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/ats"
-                element={
-                  <ProtectedRoute>
-                    <AtsAnalyzer />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </main>
-        </Layout>
-      </Router>
+      <RouterProvider router={router} />
     </AuthProvider>
   );
 }

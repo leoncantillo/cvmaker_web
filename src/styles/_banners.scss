@@ -12,6 +12,12 @@
     border: 1px solid #a7f3d0;
   }
 
+  &.warning {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+
   &.error {
     background: #fef2f2;
     color: #991b1b;

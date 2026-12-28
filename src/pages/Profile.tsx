@@ -17,6 +17,7 @@ import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import PeriodFields from '../components/PeriodFields';
 import RichTextEditor from '../components/RichTextEditor';
+import { describePlan } from '../config/plans';
 import { env } from '../config/env';
 import { useAuth } from '../context/useAuth';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
@@ -248,6 +249,7 @@ export default function ProfilePage(): ReactElement {
         <div>
           <h2>Mi Perfil Profesional</h2>
           <p className="user-email-badge">Cuenta: <strong>{user?.email}</strong></p>
+          {user && <p className="plan-label">{describePlan(user.plan)}</p>}
         </div>
         <button
           type="button"

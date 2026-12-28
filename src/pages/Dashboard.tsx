@@ -11,6 +11,8 @@ import {
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 import ImportGuestCV from '../components/ImportGuestCV';
+import { canCreateCV, FREE_ACCOUNT_DAYS } from '../config/plans';
+import { useAuth } from '../context/useAuth';
 import { useCVStore } from '../context/useCVStore';
 import { downloadCopy, readCopy } from '../services/cvCopy';
 import { GUEST_CV_DAYS, readGuestCV, replaceGuestCV } from '../services/guestCv';
@@ -27,6 +29,8 @@ export default function Dashboard(): ReactElement {
 
   const navigate = useNavigate();
   const { store, isGuest } = useCVStore();
+  const { user } = useAuth();
+  const canCreate = canCreateCV(user?.plan, cvs.length);
 
   const loadCvs = useCallback(async (): Promise<void> => {
     try {
@@ -135,10 +139,13 @@ export default function Dashboard(): ReactElement {
         <div>
           <h2>{isGuest ? 'Mi Currículum' : 'Mis Currículums'}</h2>
           <p className="subtitle">
-            {isGuest ? 'Créalo sin registrarte.' : 'Crea, edita y gestiona múltiples versiones de tu CV.'}
+            {isGuest && 'Créalo sin registrarte.'}
+            {!isGuest && user?.plan.isPremium && 'Crea, edita y gestiona múltiples versiones de tu CV.'}
+            {!isGuest && !user?.plan.isPremium &&
+              `Tu cuenta gratis incluye un CV. Se borra tras ${FREE_ACCOUNT_DAYS} días sin entrar ni recibir visitas en su página.`}
           </p>
         </div>
-        {!(isGuest && cvs.length > 0) && <button
+        {canCreate && <button
           type="button"
           onClick={() => { void handleCreateCV(); }}
           disabled={isCreating}
@@ -181,6 +188,8 @@ export default function Dashboard(): ReactElement {
         </section>
       ) : (
         <ImportGuestCV
+          cvs={cvs}
+          canCreate={canCreate}
           onImported={(title) => {
             setStatusMessage({ type: 'success', text: `«${title}» ya está en tu cuenta.` });
             void loadCvs();
@@ -244,7 +253,7 @@ export default function Dashboard(): ReactElement {
                   <FontAwesomeIcon icon={faGaugeHigh} />
                   <span>Analizar ATS</span>
                 </button>
-                {!isGuest && <button
+                {canCreate && <button
                   type="button"
                   onClick={() => { void handleDuplicateCV(item.id); }}
                   className="btn-secondary btn-sm"

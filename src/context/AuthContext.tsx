@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useState,
   type ReactElement,
@@ -81,6 +82,10 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     setToken(null);
   };
 
+  const refreshUser = useCallback(async (): Promise<void> => {
+    setUser((await apiClient.getMe()).user);
+  }, []);
+
   const value: AuthContextType = {
     user,
     token,
@@ -89,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     login,
     register,
     logout,
+    refreshUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

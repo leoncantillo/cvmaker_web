@@ -11,7 +11,7 @@ import {
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 import ImportGuestCV from '../components/ImportGuestCV';
-import { canCreateCV, FREE_ACCOUNT_DAYS } from '../config/plans';
+import { canCreateCV, describePlan, FREE_ACCOUNT_DAYS, isAboutToExpire } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { useCVStore } from '../context/useCVStore';
 import { downloadCopy, readCopy } from '../services/cvCopy';
@@ -154,7 +154,15 @@ export default function Dashboard(): ReactElement {
           <FontAwesomeIcon icon={isCreating ? faSpinner : faPlus} spin={isCreating} />
           <span>{isCreating ? 'Creando CV...' : 'Crear Nuevo CV'}</span>
         </button>}
+        {!canCreate && !isGuest && <Link to="/premium" className="button btn-secondary">Crear más CVs con premium</Link>}
       </div>
+
+      {user && isAboutToExpire(user.plan) && (
+        <p className="status-banner warning">
+          {describePlan(user.plan)}. Después conservarás tus CVs, pero no podrás crear más.{' '}
+          <Link to="/premium">Ampliar premium</Link>
+        </p>
+      )}
 
       {statusMessage && (
         <div className={`status-banner ${statusMessage.type}`}>

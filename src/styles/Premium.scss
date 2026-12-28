@@ -1,0 +1,96 @@
+.premium-page,
+.coffee-page,
+.payment-result {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  line-height: 1.6;
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.coffee-page,
+.payment-result {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--surface-card);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+.coffee-icon {
+  align-self: center;
+  font-size: 2.5rem;
+  color: var(--color-link);
+}
+
+.coffee-options,
+.payment-result .payment-actions {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.premium-table {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  thead th {
+    color: var(--color-text-heading);
+  }
+
+  td:last-child {
+    font-weight: 600;
+  }
+}
+
+.premium-offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.premium-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--surface-card);
+
+  .btn-primary {
+    margin-top: auto;
+  }
+}
+
+.premium-price {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-text-heading);
+}

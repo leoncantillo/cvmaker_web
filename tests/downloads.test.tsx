@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DownloadModal from '../src/components/DownloadModal';
 import PublicCVPage from '../src/pages/PublicCV';
@@ -14,9 +14,12 @@ const showAd = vi.mocked(showRewardedAd);
 const state = (adsViewed: number, openSeconds = 0) => ({ download: { id: 'd-1', adsRequired: 2, adsViewed, openSeconds } });
 const onReady = vi.fn();
 const onShare = vi.fn();
-const openModal = () => render(<DownloadModal cvId={undefined} onReady={onReady} onShare={onShare} onClose={vi.fn()} />);
+const openModal = () => render(<DownloadModal cvId={undefined} onReady={onReady} onShare={onShare} onClose={vi.fn()} />, { wrapper: MemoryRouter });
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  vi.spyOn(apiClient, 'getProducts').mockRejectedValue(new ApiError('NETWORK_ERROR', 'x', 0));
+});
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();

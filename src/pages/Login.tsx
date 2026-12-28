@@ -68,6 +68,9 @@ export default function Login(): ReactElement {
       </form>
 
       <p className="auth-switch">
+        <Link to="/recuperar">Olvidé mi contraseña</Link>
+      </p>
+      <p className="auth-switch">
         ¿No tienes cuenta? <Link to="/register">Regístrate aquí</Link>
       </p>
     </div>

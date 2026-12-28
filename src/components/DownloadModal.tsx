@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faFilePdf, faPlay, faShareNodes, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { formatPrice } from '../config/plans';
+import { useProducts } from '../context/useProducts';
 import { showRewardedAd, type AdResult } from '../services/ads';
-import { apiClient, ApiError } from '../services/api/client';
+import { apiClient } from '../services/api/client';
 import type { PdfDownload } from '../services/api/types';
+import { startCheckout } from '../services/checkout';
 import { getGuestCode } from '../services/guestCode';
+import { readError } from '../services/readError';
 import '../styles/DownloadModal.scss';
 
 interface DownloadModalProps {
@@ -25,12 +30,6 @@ const AD_MESSAGES: Record<Exclude<AdResult, 'viewed'>, string> = {
     'Parece que un bloqueador impide cargar el anuncio. Desactívalo para esta página, normalmente desde su icono junto a la barra de direcciones, y pulsa el botón otra vez.',
 };
 
-function readError(err: unknown): string {
-  return err instanceof ApiError && err.status > 0
-    ? err.message
-    : 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
-}
-
 export default function DownloadModal({ cvId, onReady, onShare, onClose }: DownloadModalProps): ReactElement {
   const id = useId();
   const guestCode = cvId === undefined ? getGuestCode() : undefined;
@@ -38,6 +37,7 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
   const [message, setMessage] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(true);
   const [isSlow, setIsSlow] = useState(false);
+  const { products } = useProducts();
   const onReadyRef = useRef(onReady);
 
   useEffect(() => {
@@ -92,6 +92,17 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
     } catch (err) {
       setMessage(readError(err));
     } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handlePay = async (): Promise<void> => {
+    setMessage(null);
+    setIsBusy(true);
+    try {
+      await startCheckout({ product: 'download', cvId, guestCode });
+    } catch (err) {
+      setMessage(readError(err));
       setIsBusy(false);
     }
   };
@@ -171,6 +182,14 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
         {!isReady && (
           <div className="download-alternative">
             <p>¿Prefieres no ver anuncios? Compartir tu CV con un enlace es gratis.</p>
+            {download !== null && products?.isAvailable && (
+              <>
+                <button type="button" className="btn-secondary btn-sm" disabled={isBusy} onClick={() => { void handlePay(); }}>
+                  Pagar esta descarga: {formatPrice(products.prices.download)}
+                </button>
+                <Link to="/premium" className="button btn-secondary btn-sm">Ver premium</Link>
+              </>
+            )}
             <button type="button" className="btn-secondary btn-sm" onClick={onShare}>
               <FontAwesomeIcon icon={faShareNodes} />
               <span>Compartir con un enlace</span>

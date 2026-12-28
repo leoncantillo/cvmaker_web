@@ -7,12 +7,16 @@ import type {
   CVResponse,
   CVSavedResponse,
   HealthResponse,
+  PaymentStatusResponse,
   PhotoResponse,
+  ProductsResponse,
   Profile,
   ProfileResponse,
   PdfDownloadResponse,
   PublicContact,
   PublicCVResponse,
+  PurchaseRequest,
+  PurchaseResponse,
   UserResponse,
 } from './types';
 import type { CVContent } from '../guestCv';
@@ -224,6 +228,29 @@ export class ApiClient {
       `/api/downloads/${downloadId}/ads`,
       { guestCode },
     );
+  }
+
+  getProducts(): Promise<ProductsResponse> {
+    return this.get<ProductsResponse>('/api/payments/products');
+  }
+
+  createPayment(purchase: PurchaseRequest): Promise<PurchaseResponse> {
+    return this.post<PurchaseResponse, PurchaseRequest>('/api/payments', purchase);
+  }
+
+  getPaymentStatus(query: { reference?: string; transaction?: string }): Promise<PaymentStatusResponse> {
+    return this.get<PaymentStatusResponse>(`/api/payments/status?${new URLSearchParams(query).toString()}`);
+  }
+
+  requestPasswordReset(email: string): Promise<{ accepted: boolean }> {
+    return this.post<{ accepted: boolean }, { email: string }>('/api/auth/forgot-password', { email });
+  }
+
+  resetPassword(token: string, password: string): Promise<{ success: boolean }> {
+    return this.post<{ success: boolean }, { token: string; password: string }>('/api/auth/reset-password', {
+      token,
+      password,
+    });
   }
 
   duplicateCV(id: string): Promise<CVResponse> {

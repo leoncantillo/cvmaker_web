@@ -62,7 +62,7 @@ describe('certificate link', () => {
     expect(links[0]).toHaveClass('no-print');
   });
 
-  it('shows the address of a project on screen only', () => {
+  it('shows the project link on screen only', () => {
     render(
       <CVPreviewSheet
         template="classic"
@@ -74,7 +74,7 @@ describe('certificate link', () => {
         }]}
       />,
     );
-    const link = screen.getByRole('link', { name: 'github.com/ana/inventario' });
+    const link = screen.getByRole('link', { name: 'Ver proyecto' });
     expect(link).toHaveAttribute('href', 'https://www.github.com/ana/inventario/');
     expect(link).toHaveClass('no-print');
     expect(document.querySelectorAll('.a4-item-link')).toHaveLength(1);

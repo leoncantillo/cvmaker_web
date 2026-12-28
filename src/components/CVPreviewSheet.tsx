@@ -9,7 +9,7 @@ import {
 import { env } from '../config/env';
 import RichText from './RichText';
 import { formatPeriod } from '../config/dates';
-import { displayUrl, toWebUrl } from '../config/links';
+import { toWebUrl } from '../config/links';
 import type { CVLayoutId, CVTemplateId } from '../config/cv_templates';
 import {
   DEFAULT_CV_CUSTOMIZATION,
@@ -197,7 +197,7 @@ export default function CVPreviewSheet({
                       rel="noreferrer"
                       className="a4-item-link no-print"
                     >
-                      {projectUrl ? displayUrl(projectUrl) : 'Ver certificado'}
+                      {projectUrl ? 'Ver proyecto' : 'Ver certificado'}
                     </a>
                   )}
                   {item.description && (

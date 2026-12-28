@@ -110,7 +110,7 @@ export default function Dashboard(): ReactElement {
           className="btn-primary btn-create-cv"
         >
           <FontAwesomeIcon icon={isCreating ? faSpinner : faPlus} spin={isCreating} />
-          <span>{isCreating ? 'Creando CV...' : '+ Crear Nuevo CV'}</span>
+          <span>{isCreating ? 'Creando CV...' : 'Crear Nuevo CV'}</span>
         </button>
       </div>
 

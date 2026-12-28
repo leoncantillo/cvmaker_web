@@ -438,7 +438,7 @@ export default function ProfilePage(): ReactElement {
                 className="btn-secondary"
               >
                 <FontAwesomeIcon icon={faPlus} />
-                <span>+ Añadir Enlace</span>
+                <span>Añadir Enlace</span>
               </button>
             </div>
           </div>
@@ -548,7 +548,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Experiencia</span>
+              <span>Añadir Experiencia</span>
             </button>
           </div>
         )}
@@ -641,7 +641,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Educación</span>
+              <span>Añadir Educación</span>
             </button>
           </div>
         )}
@@ -706,7 +706,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Habilidad</span>
+              <span>Añadir Habilidad</span>
             </button>
           </div>
         )}
@@ -776,7 +776,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Certificación</span>
+              <span>Añadir Certificación</span>
             </button>
           </div>
         )}
@@ -835,7 +835,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Idioma</span>
+              <span>Añadir Idioma</span>
             </button>
           </div>
         )}
@@ -918,7 +918,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Proyecto</span>
+              <span>Añadir Proyecto</span>
             </button>
           </div>
         )}
@@ -977,7 +977,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Logro</span>
+              <span>Añadir Logro</span>
             </button>
           </div>
         )}
@@ -1063,7 +1063,7 @@ export default function ProfilePage(): ReactElement {
               className="btn-secondary"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>+ Añadir Referencia</span>
+              <span>Añadir Referencia</span>
             </button>
           </div>
         )}

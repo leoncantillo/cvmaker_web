@@ -189,9 +189,9 @@ describe('Frontend Auth & Profile UI', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /experiencia/i }));
 
-    expect(screen.getByRole('button', { name: '+ Añadir Experiencia' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Añadir Experiencia' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '+ Añadir Experiencia' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Añadir Experiencia' }));
 
     expect(screen.getByPlaceholderText('Empresa o cliente')).toBeInTheDocument();
   });

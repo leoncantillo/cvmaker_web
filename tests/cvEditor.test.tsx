@@ -68,7 +68,7 @@ describe('Dashboard and CV Editor UI', () => {
 
     expect(screen.getByText(/A4 • Clásico · Una columna/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '+ Crear Nuevo CV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear Nuevo CV' }));
 
     await waitFor(() => {
       expect(createSpy).toHaveBeenCalledWith('Mi Currículum', true);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faFilePdf, faPlay, faShareNodes, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faFilePdf, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons';
 import LegalConsent from './LegalConsent';
 import { formatPrice } from '../config/plans';
 import { useProducts } from '../context/useProducts';
@@ -14,11 +14,8 @@ import { readError } from '../services/readError';
 import '../styles/DownloadModal.scss';
 
 interface DownloadModalProps {
-  /** undefined for the CV of someone without an account */
-  cvId: string | undefined;
   /** Opens the PDF, which stays available for these seconds. */
   onReady: (seconds: number) => void;
-  onShare: () => void;
   onClose: () => void;
 }
 
@@ -31,9 +28,9 @@ const AD_MESSAGES: Record<Exclude<AdResult, 'viewed'>, string> = {
     'Parece que un bloqueador impide cargar el anuncio. Desactívalo para esta página, normalmente desde su icono junto a la barra de direcciones, y pulsa el botón otra vez.',
 };
 
-export default function DownloadModal({ cvId, onReady, onShare, onClose }: DownloadModalProps): ReactElement {
+export default function DownloadModal({ onReady, onClose }: DownloadModalProps): ReactElement {
   const id = useId();
-  const guestCode = cvId === undefined ? getGuestCode() : undefined;
+  const guestCode = getGuestCode();
   const [download, setDownload] = useState<PdfDownload | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(true);
@@ -48,7 +45,7 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
 
   const load = useCallback(async (isCurrent: () => boolean): Promise<void> => {
     try {
-      const { download: state } = await apiClient.openDownload({ cvId, guestCode });
+      const { download: state } = await apiClient.openDownload(guestCode);
       if (!isCurrent()) return;
       // Nothing left to do here: no ads are needed, or they were already watched
       if (state.openSeconds > 0) onReadyRef.current(state.openSeconds);
@@ -58,7 +55,7 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
     } finally {
       if (isCurrent()) setIsBusy(false);
     }
-  }, [cvId, guestCode]);
+  }, [guestCode]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -102,7 +99,7 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
     setMessage(null);
     setIsBusy(true);
     try {
-      await startCheckout({ product: 'download', cvId, guestCode });
+      await startCheckout({ product: 'download', guestCode });
     } catch (err) {
       setMessage(readError(err));
       setIsBusy(false);
@@ -181,22 +178,14 @@ export default function DownloadModal({ cvId, onReady, onShare, onClose }: Downl
           )}
         </div>
 
-        {!isReady && (
+        {download !== null && !isReady && products?.isAvailable && (
           <div className="download-alternative">
-            <p>¿Prefieres no ver anuncios? Compartir tu CV con un enlace es gratis.</p>
-            {download !== null && products?.isAvailable && (
-              <>
-                <LegalConsent isAccepted={hasAccepted} onChange={setHasAccepted} />
-                <button type="button" className="btn-secondary btn-sm" disabled={isBusy || !hasAccepted} onClick={() => { void handlePay(); }}>
-                  Pagar esta descarga: {formatPrice(products.prices.download)}
-                </button>
-                <Link to="/premium" className="button btn-secondary btn-sm">Ver premium</Link>
-              </>
-            )}
-            <button type="button" className="btn-secondary btn-sm" onClick={onShare}>
-              <FontAwesomeIcon icon={faShareNodes} />
-              <span>Compartir con un enlace</span>
+            <p>¿Prefieres no ver anuncios? Paga solo esta descarga, o hazte premium para descargar siempre sin ellos.</p>
+            <LegalConsent isAccepted={hasAccepted} onChange={setHasAccepted} />
+            <button type="button" className="btn-secondary btn-sm" disabled={isBusy || !hasAccepted} onClick={() => { void handlePay(); }}>
+              Pagar esta descarga: {formatPrice(products.prices.download)}
             </button>
+            <Link to="/premium" className="button btn-secondary btn-sm">Ver premium</Link>
           </div>
         )}
       </div>

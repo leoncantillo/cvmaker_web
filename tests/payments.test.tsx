@@ -3,8 +3,6 @@ import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DownloadModal from '../src/components/DownloadModal';
-import ShareModal from '../src/components/ShareModal';
-import { DEFAULT_PUBLICATION } from '../src/config/publication';
 import { isAboutToExpire } from '../src/config/plans';
 import { AuthProvider } from '../src/context/AuthContext';
 import CoffeePage from '../src/pages/Coffee';
@@ -14,7 +12,7 @@ import PremiumPage from '../src/pages/Premium';
 import ResetPassword from '../src/pages/ResetPassword';
 import { apiClient, ApiError } from '../src/services/api/client';
 import type { PaymentStatusResponse, Plan, ProductsResponse } from '../src/services/api/types';
-import { FREE, LIFETIME } from './plans';
+import { NO_PREMIUM, LIFETIME } from './plans';
 import SignedIn from './SignedIn';
 
 vi.mock('../src/config/env', () => ({ env: { apiUrl: 'http://api.test', paypalUrl: 'https://paypal.test/donar' } }));
@@ -56,7 +54,7 @@ describe('premium page', () => {
     const create = vi.spyOn(apiClient, 'createPayment')
       .mockRejectedValueOnce(new ApiError('CONFLICT', 'Ya eres premium.', 409))
       .mockResolvedValue({ reference: 'ref-1', checkout });
-    open(<PremiumPage />, { plan: FREE });
+    open(<PremiumPage />, { plan: NO_PREMIUM });
     const buy = await screen.findByRole('button', { name: 'Comprar Pase de 30 días' });
     expect(screen.getByText(/12\.900/)).toBeInTheDocument();
     expect(buy).toBeDisabled();
@@ -79,14 +77,14 @@ describe('premium page', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup();
     get.mockResolvedValue({ ...products, isAvailable: false });
-    open(<PremiumPage />, { plan: FREE });
+    open(<PremiumPage />, { plan: NO_PREMIUM });
     expect(await screen.findByText(/estará a la venta pronto/)).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('warns only when a pass is about to end', () => {
-    const pass = (days: number): Plan => ({ ...FREE, isPremium: true, premiumUntil: new Date(Date.now() + days * 86_400_000).toISOString() });
-    expect([pass(4), pass(6), LIFETIME, FREE].map(isAboutToExpire)).toEqual([true, false, false, false]);
+    const pass = (days: number): Plan => ({ ...NO_PREMIUM, isPremium: true, premiumUntil: new Date(Date.now() + days * 86_400_000).toISOString() });
+    expect([pass(4), pass(6), LIFETIME, NO_PREMIUM].map(isAboutToExpire)).toEqual([true, false, false, false]);
   });
 });
 
@@ -127,7 +125,7 @@ describe('return from the payment', () => {
 
   it('explains a declined payment, a failure and a missing purchase', async () => {
     const get = vi.spyOn(apiClient, 'getPaymentStatus').mockResolvedValue(status({ status: 'DECLINED' }));
-    open(<PaymentResultPage />, { path: '/pago?transaction=tx-1', plan: FREE });
+    open(<PaymentResultPage />, { path: '/pago?transaction=tx-1', plan: NO_PREMIUM });
     expect(await screen.findByText('El pago no se completó')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a premium' })).toBeInTheDocument();
     cleanup();
@@ -146,18 +144,13 @@ describe('other places', () => {
     vi.spyOn(apiClient, 'getProducts').mockResolvedValue(products);
     vi.spyOn(apiClient, 'openDownload').mockResolvedValue({ download: { id: 'd', adsRequired: 3, adsViewed: 0, openSeconds: 0 } });
     const create = vi.spyOn(apiClient, 'createPayment').mockResolvedValue({ reference: 'ref-1', checkout });
-    open(<DownloadModal cvId="cv-1" onReady={vi.fn()} onShare={vi.fn()} onClose={vi.fn()} />);
+    open(<DownloadModal onReady={vi.fn()} onClose={vi.fn()} />);
     const pay = await screen.findByRole('button', { name: /Pagar esta descarga: .*4\.900/ });
     expect(pay).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox', { name: /términos de uso/ }));
     fireEvent.click(pay);
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(create).toHaveBeenCalledWith({ product: 'download', cvId: 'cv-1', guestCode: undefined });
-  });
-
-  it.each([[LIFETIME, 1], [FREE, 0]] as const)('lets only premium accounts choose the link', (plan, count) => {
-    open(<ShareModal cvId="1" publication={DEFAULT_PUBLICATION} onChange={vi.fn()} onClose={vi.fn()} />, { plan });
-    expect(screen.queryAllByLabelText('Final del enlace')).toHaveLength(count);
+    expect(create).toHaveBeenCalledWith({ product: 'download', guestCode: expect.any(String) as string });
   });
 
   it('requests a link and changes the password with it', async () => {

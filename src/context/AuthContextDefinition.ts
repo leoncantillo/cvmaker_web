@@ -9,7 +9,7 @@ export interface AuthContextType {
   /** There is a session, but the server could not confirm it. */
   isUnreachable: boolean;
   retry: () => void;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   register: (email: string, password: string) => Promise<void>;
   logout: () => void;
   /** Reads the account again, for example after buying premium. */

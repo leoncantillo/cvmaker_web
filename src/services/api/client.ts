@@ -203,12 +203,9 @@ export class ApiClient {
     });
   }
 
-  /** Moves to the account a CV made without one, optionally in place of another. */
-  importCV({ title, ...content }: CVContent, replaceId?: string): Promise<CVResponse> {
-    return this.post<CVResponse, { title: string; content: Omit<CVContent, 'title'>; replaceId?: string }>(
-      '/api/cvs',
-      { title, content, ...(replaceId !== undefined ? { replaceId } : {}) },
-    );
+  /** Moves to the account a CV made in the browser. */
+  importCV({ title, ...content }: CVContent): Promise<CVResponse> {
+    return this.post<CVResponse, { title: string; content: Omit<CVContent, 'title'> }>('/api/cvs', { title, content });
   }
 
   getCV(id: string): Promise<CVResponse> {
@@ -234,12 +231,12 @@ export class ApiClient {
     );
   }
 
-  openDownload(target: { cvId: string | undefined; guestCode: string | undefined }): Promise<PdfDownloadResponse> {
-    return this.post<PdfDownloadResponse, typeof target>('/api/downloads', target);
+  openDownload(guestCode: string): Promise<PdfDownloadResponse> {
+    return this.post<PdfDownloadResponse, { guestCode: string }>('/api/downloads', { guestCode });
   }
 
-  countAd(downloadId: string, guestCode: string | undefined): Promise<PdfDownloadResponse> {
-    return this.post<PdfDownloadResponse, { guestCode: string | undefined }>(
+  countAd(downloadId: string, guestCode: string): Promise<PdfDownloadResponse> {
+    return this.post<PdfDownloadResponse, { guestCode: string }>(
       `/api/downloads/${downloadId}/ads`,
       { guestCode },
     );

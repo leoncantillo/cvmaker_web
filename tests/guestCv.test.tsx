@@ -2,13 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import ImportGuestCV from '../src/components/ImportGuestCV';
-import Dashboard from '../src/pages/Dashboard';
 import { apiClient, ApiError } from '../src/services/api/client';
 import { readCopy } from '../src/services/cvCopy';
 import { guestStore, readContent, readGuestCV, refreshGuestCV } from '../src/services/guestCv';
-import { FREE } from './plans';
-import SignedIn from './SignedIn';
-import TestRouter from './TestRouter';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PHOTO = 'data:image/jpeg;base64,AAAA';
@@ -43,7 +39,7 @@ describe('CV without an account', () => {
     expect(readGuestCV()?.personalInfo.fullName).toBe('Ana Ruiz');
 
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }));
-    expect(screen.getByRole('dialog', { name: 'Crea una cuenta gratis para compartir' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'El enlace personal es de premium' })).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -89,7 +85,7 @@ describe('moving the CV to an account', () => {
       .mockRejectedValueOnce(new ApiError('NETWORK_ERROR', 'Unable to reach the API.', 0))
       .mockResolvedValueOnce({ cv: readGuestCV()! });
     const onImported = vi.fn();
-    render(<ImportGuestCV cvs={[]} canCreate onImported={onImported} />);
+    render(<ImportGuestCV onImported={onImported} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Pasarlo a mi cuenta' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Sigue guardado en este navegador');
@@ -99,20 +95,5 @@ describe('moving the CV to an account', () => {
     await waitFor(() => expect(onImported).toHaveBeenCalledWith('Mi primer CV'));
     expect(readGuestCV()).toBeNull();
     expect(importCV).toHaveBeenCalledTimes(2);
-  });
-
-  it('lets a free account that already has a CV choose which one to keep', async () => {
-    await guestStore.createCV('El del navegador');
-    const account = { ...readGuestCV()!, id: 'cv-9', title: 'El de la cuenta' };
-    vi.spyOn(apiClient, 'listCVs').mockResolvedValue({ cvs: [account] });
-    const importCV = vi.spyOn(apiClient, 'importCV').mockResolvedValue({ cv: account });
-    render(<SignedIn plan={FREE}><TestRouter><Dashboard /></TestRouter></SignedIn>);
-
-    expect(await screen.findByText(/Elige cuál conservar/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Crear Nuevo CV' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Duplicar' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Conservar el de este navegador' }));
-    await waitFor(() => expect(readGuestCV()).toBeNull());
-    expect(importCV).toHaveBeenCalledWith(expect.objectContaining({ title: 'El del navegador' }), 'cv-9');
   });
 });

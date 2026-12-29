@@ -22,9 +22,9 @@ export default function Login(): ReactElement {
     setIsSubmitting(true);
 
     try {
-      await login(email, password);
-      // There the CV made without an account can be moved to it
-      void navigate(readGuestCV() ? '/cvs' : '/profile');
+      const { plan } = await login(email, password);
+      // There the CV of this browser can be moved to the account, or premium bought
+      void navigate(readGuestCV() || !plan.isPremium ? '/cvs' : '/profile');
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -77,7 +77,7 @@ export default function Login(): ReactElement {
         <Link to="/recuperar">Olvidé mi contraseña</Link>
       </p>
       <p className="auth-switch">
-        ¿No tienes cuenta? <Link to="/register">Regístrate aquí</Link>
+        ¿No tienes cuenta? Es parte de <Link to="/premium">premium</Link>. Para crear tu CV no la necesitas.
       </p>
     </div>
   );

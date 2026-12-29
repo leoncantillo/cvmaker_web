@@ -6,11 +6,11 @@ import { ProtectedRoute } from '../src/components/ProtectedRoute';
 import { AuthProvider } from '../src/context/AuthContext';
 import Login from '../src/pages/Login';
 import { apiClient, ApiError } from '../src/services/api/client';
-import { FREE } from './plans';
+import { NO_PREMIUM } from './plans';
 
 beforeEach(() => {
   localStorage.setItem('cvmaker_token', 'token');
-  vi.spyOn(apiClient, 'getMe').mockResolvedValue({ user: { id: 'u', email: 'a@example.com', plan: FREE } });
+  vi.spyOn(apiClient, 'getMe').mockResolvedValue({ user: { id: 'u', email: 'a@example.com', plan: NO_PREMIUM } });
   vi.spyOn(apiClient, 'checkHealth').mockRejectedValue(new Error('unused'));
 });
 afterEach(() => {

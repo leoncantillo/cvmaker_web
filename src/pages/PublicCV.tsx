@@ -16,8 +16,6 @@ import { readLanguage } from '../config/languages';
 import { sortSkills } from '../config/skills';
 import { toWebUrl } from '../config/links';
 import { resolvePhotoUrl } from '../config/photos';
-import PublicAds from '../components/PublicAds';
-import { hasPageAds } from '../config/ads';
 import { useCopyProtection } from '../context/useCopyProtection';
 import { apiClient, ApiError } from '../services/api/client';
 import type { GenericSectionItem, PublicContact, PublicCV } from '../services/api/types';
@@ -120,7 +118,6 @@ function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement
   const [contact, setContact] = useState<PublicContact | null>(null);
   const [contactStatus, setContactStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const { email, phone } = contact ?? {};
-  const hasAds = cv.showAds && hasPageAds;
 
   const showContact = async (): Promise<void> => {
     setContactStatus('loading');
@@ -192,7 +189,7 @@ function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement
         </div>
       </header>
 
-      <div className={hasAds ? 'public-content public-content--ads' : 'public-content'}>
+      <div className="public-content">
         <main className="public-main">
           {cv.sections.filter(hasContent).map((section) => (
             <section key={section.id} className={`public-section public-section--${section.type}`}>
@@ -201,7 +198,6 @@ function LandingPage({ cv, slug }: { cv: PublicCV; slug: string }): ReactElement
             </section>
           ))}
         </main>
-        {hasAds && <PublicAds />}
       </div>
 
       <footer className="public-footer">

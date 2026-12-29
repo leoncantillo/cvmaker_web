@@ -3,21 +3,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCamera, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import type { CVPersonalInfo, ProfileLink } from '../services/api/types';
 import { compressPhoto } from '../services/compressPhoto';
+import { readAsDataUrl } from '../services/readAsDataUrl';
 
 interface PersonalExtrasProps {
   value: CVPersonalInfo;
   /** Accounts change their photo in the profile. */
   canEditPhoto: boolean;
   onChange: (changes: Partial<CVPersonalInfo>) => void;
-}
-
-function readAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error ?? new Error('Unable to read the photo'));
-    reader.readAsDataURL(file);
-  });
 }
 
 export default function PersonalExtras({ value, canEditPhoto, onChange }: PersonalExtrasProps): ReactElement {

@@ -136,7 +136,7 @@ function write(content: CVContent, createdAt?: string): CV {
   if (!writeStorage(STORAGE_KEY, JSON.stringify(stored))) {
     throw new ApiError(
       'STORAGE_UNAVAILABLE',
-      'Este navegador no permite guardar tu CV. Desactiva el modo privado, libera espacio o crea una cuenta gratis.',
+      'Este navegador no permite guardar tu CV. Desactiva el modo privado o libera espacio.',
       0,
     );
   }
@@ -176,10 +176,10 @@ function run<T>(action: () => T): Promise<T> {
 }
 
 function limitReached(): never {
-  throw new ApiError('CV_LIMIT', 'Sin cuenta puedes tener un solo CV.', 403);
+  throw new ApiError('CV_LIMIT', 'Sin premium puedes tener un solo CV.', 403);
 }
 
-/** Keeps the only CV of someone without an account in the browser. Nothing is sent to the API. */
+/** Keeps the only CV of someone without premium in the browser. Nothing is sent to the API. */
 export const guestStore: CVStore = {
   listCVs: () => run(() => {
     const cv = readGuestCV();

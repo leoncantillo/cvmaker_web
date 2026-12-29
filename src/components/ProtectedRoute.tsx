@@ -5,13 +5,13 @@ import { GUEST_CV_ID } from '../services/guestCv';
 
 interface ProtectedRouteProps {
   children: ReactElement;
-  /** The page also works without an account, with the CV of this browser. */
+  /** The page also works without premium, with the CV of this browser. */
   allowGuest?: boolean;
 }
 
 export function ProtectedRoute({ children, allowGuest = false }: ProtectedRouteProps): ReactElement {
   const { id } = useParams();
-  const { isAuthenticated, isLoading, isUnreachable, retry } = useAuth();
+  const { user, isAuthenticated, isLoading, isUnreachable, retry } = useAuth();
 
   if (isLoading) {
     return <div className="loading-banner">Cargando sesión...</div>;
@@ -27,7 +27,8 @@ export function ProtectedRoute({ children, allowGuest = false }: ProtectedRouteP
     );
   }
 
-  if (isAuthenticated && id === GUEST_CV_ID) {
+  // The pages of CVs work with the ones of the account or with the one of this browser, never both
+  if (isAuthenticated && id !== undefined && (id === GUEST_CV_ID) === user?.plan.isPremium) {
     return <Navigate to="/cvs" replace />;
   }
 

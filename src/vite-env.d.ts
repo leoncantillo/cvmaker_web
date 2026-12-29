@@ -6,7 +6,6 @@ interface ImportMetaEnv {
   readonly VITE_SIMULATED_ADS?: string;
   readonly VITE_ADSENSE_CLIENT?: string;
   readonly VITE_ADSENSE_REWARDED_SLOT?: string;
-  readonly VITE_ADSENSE_PAGE_SLOT?: string;
   readonly VITE_ADSENSE_TEST?: string;
 }
 

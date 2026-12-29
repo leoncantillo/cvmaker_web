@@ -7,7 +7,6 @@ import { DEFAULT_PUBLICATION, publicPageUrl } from '../src/config/publication';
 import PublicCVPage from '../src/pages/PublicCV';
 import { apiClient, ApiError } from '../src/services/api/client';
 import type { CV, PublicCV } from '../src/services/api/types';
-import { FREE } from './plans';
 import SignedIn from './SignedIn';
 
 afterEach(() => {
@@ -19,7 +18,6 @@ afterEach(() => {
 const cv: PublicCV = {
   template: 'classic',
   hasContact: false,
-  showAds: false,
   personalInfo: { fullName: 'Ana Ruiz', headline: 'Desarrolladora', links: [{ label: 'Malo', url: 'javascript:alert(1)' }] },
   sections: [
     { id: 'e', type: 'experience', title: 'Experiencia', items: [{ role: 'Líder', company: 'Acme', startDate: '2021-02', current: true }] },
@@ -110,7 +108,7 @@ describe('share dialog', () => {
   it('publishes with the chosen options', async () => {
     const update = vi.spyOn(apiClient, 'updatePublication').mockResolvedValue({ cv: published as unknown as CV });
     const onChange = vi.fn();
-    render(<MemoryRouter><SignedIn plan={FREE}><ShareModal cvId="1" publication={DEFAULT_PUBLICATION} onChange={onChange} onClose={vi.fn()} /></SignedIn></MemoryRouter>);
+    render(<MemoryRouter><SignedIn><ShareModal cvId="1" publication={DEFAULT_PUBLICATION} onChange={onChange} onClose={vi.fn()} /></SignedIn></MemoryRouter>);
     expect(screen.queryByLabelText('Tu enlace')).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Mostrar mi teléfono'));
     fireEvent.click(screen.getByRole('button', { name: 'Publicar' }));
@@ -125,7 +123,7 @@ describe('share dialog', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     const update = vi.spyOn(apiClient, 'updatePublication').mockResolvedValue({ cv: { ...published, isPublic: false } as unknown as CV });
     const onClose = vi.fn();
-    render(<MemoryRouter><SignedIn plan={FREE}><ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={onClose} /></SignedIn></MemoryRouter>);
+    render(<MemoryRouter><SignedIn><ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={onClose} /></SignedIn></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Copiar' }));
     expect(await screen.findByText('Enlace copiado.')).toBeInTheDocument();
     expect(writeText).toHaveBeenCalledWith(publicPageUrl('ana-ruiz'));
@@ -139,7 +137,7 @@ describe('share dialog', () => {
 
   it('reports a link that is already used', async () => {
     vi.spyOn(apiClient, 'updatePublication').mockRejectedValue(new ApiError('CONFLICT', 'Ese enlace ya está en uso.', 409));
-    render(<MemoryRouter><SignedIn plan={FREE}><ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={vi.fn()} /></SignedIn></MemoryRouter>);
+    render(<MemoryRouter><SignedIn><ShareModal cvId="1" publication={published} onChange={vi.fn()} onClose={vi.fn()} /></SignedIn></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(await screen.findByText('Ese enlace ya está en uso.')).toBeInTheDocument();
   });

@@ -7,16 +7,17 @@ const unused = (): Promise<void> => Promise.resolve();
 
 /** Session already started, so pages work with the CVs of the account. */
 export default function SignedIn({ children, plan = LIFETIME }: { children: ReactNode; plan?: Plan }): ReactElement {
+  const user = { id: 'u-1', email: 'ana@test.com', plan };
   return (
     <AuthContext.Provider
       value={{
-        user: { id: 'u-1', email: 'ana@test.com', plan },
+        user,
         token: 'token',
         isAuthenticated: true,
         isLoading: false,
         isUnreachable: false,
         retry: () => undefined,
-        login: unused,
+        login: () => Promise.resolve(user),
         register: unused,
         logout: () => undefined,
         refreshUser: unused,

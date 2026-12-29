@@ -1,11 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from 'react';
-import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare, faCopy, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { publicPageUrl, readPublication } from '../config/publication';
-import { hasPageAds } from '../config/ads';
-import { FREE_ACCOUNT_DAYS } from '../config/plans';
-import { useAuth } from '../context/useAuth';
 import { apiClient, ApiError } from '../services/api/client';
 import type { CVPublication } from '../services/api/types';
 import '../styles/ShareModal.scss';
@@ -25,7 +21,6 @@ const OPTIONS = [
 
 export default function ShareModal({ cvId, publication, onChange, onClose }: ShareModalProps): ReactElement {
   const id = useId();
-  const { user } = useAuth();
   const linkRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState(publication);
   const [isSaving, setIsSaving] = useState(false);
@@ -115,7 +110,7 @@ export default function ShareModal({ cvId, publication, onChange, onClose }: Sha
             </p>
           )}
 
-          {user?.plan.isPremium && <div className="form-group">
+          <div className="form-group">
             <label htmlFor={`${id}-slug`}>Final del enlace</label>
             <input
               id={`${id}-slug`}
@@ -130,7 +125,7 @@ export default function ShareModal({ cvId, publication, onChange, onClose }: Sha
             <small id={`${id}-slug-hint`} className="form-hint">
               {url ? 'Si lo cambias, el enlace anterior dejará de funcionar.' : 'Por ejemplo: ana-ruiz'}
             </small>
-          </div>}
+          </div>
 
           <fieldset className="share-options">
             <legend>Datos visibles</legend>
@@ -146,14 +141,6 @@ export default function ShareModal({ cvId, publication, onChange, onClose }: Sha
             ))}
             <small className="form-hint">Las secciones ocultas del CV tampoco aparecen en la página.</small>
           </fieldset>
-
-          {user && !user.plan.isPremium && (
-            <p>
-              Con la cuenta gratis, tu página y tu CV se borran tras {FREE_ACCOUNT_DAYS} días sin que entres ni
-              reciban visitas.{hasPageAds && ' La página puede mostrar anuncios.'} Con{' '}
-              <Link to="/premium">premium</Link> eliges el final del enlace, por ejemplo tu nombre, y nunca hay anuncios.
-            </p>
-          )}
 
           <div role="status">
             {message && <p className={`status-banner ${message.type}`}>{message.text}</p>}

@@ -18,6 +18,7 @@ import Register from './pages/Register';
 import './styles/App.scss';
 
 // Loaded on demand, so visitors of a shared CV do not download the editor.
+const AccountPage = lazy(() => import('./pages/Account'));
 const AtsAnalyzer = lazy(() => import('./pages/AtsAnalyzer'));
 const CoffeePage = lazy(() => import('./pages/Coffee'));
 const CVEditor = lazy(() => import('./pages/CVEditor'));
@@ -26,7 +27,6 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const Home = lazy(() => import('./pages/Home'));
 const PaymentResultPage = lazy(() => import('./pages/PaymentResult'));
 const PremiumPage = lazy(() => import('./pages/Premium'));
-const ProfilePage = lazy(() => import('./pages/Profile'));
 const PublicCVPage = lazy(() => import('./pages/PublicCV'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 
@@ -68,7 +68,7 @@ const router = createHashRouter(
           path="/profile"
           element={
             <ProtectedRoute>
-              <ProfilePage />
+              <AccountPage />
             </ProtectedRoute>
           }
         />

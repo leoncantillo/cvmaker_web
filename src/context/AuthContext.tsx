@@ -68,13 +68,14 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     setAttempt((current) => current + 1);
   }, []);
 
-  const login = async (email: string, password: string): Promise<void> => {
+  const login = async (email: string, password: string): Promise<User> => {
     const response = await apiClient.login({ email, password });
     writeStorage(TOKEN_STORAGE_KEY, response.token);
     apiClient.setAuthToken(response.token);
     setUser(response.user);
     setToken(response.token);
     setIsUnreachable(false);
+    return response.user;
   };
 
   const register = async (email: string, password: string): Promise<void> => {

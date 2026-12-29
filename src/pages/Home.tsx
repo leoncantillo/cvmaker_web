@@ -20,6 +20,7 @@ import {
   type CVTemplateId,
 } from '../config/cv_templates';
 import { SAMPLE_CV_DATA } from '../config/sample_cv';
+import { useAuth } from '../context/useAuth';
 import { useCVStore } from '../context/useCVStore';
 import { ApiError } from '../services/api/client';
 import { GUEST_CV_ID, readGuestCV } from '../services/guestCv';
@@ -28,6 +29,7 @@ import '../styles/TemplateGallery.scss';
 
 function Home(): ReactElement {
   const { store, isGuest } = useCVStore();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -130,9 +132,11 @@ function Home(): ReactElement {
               <button type="button" className="btn-primary" onClick={() => { void handleStart(); }}>
                 {readGuestCV() ? 'Continuar mi CV' : 'Crear mi CV'}
               </button>
-              <Link to="/login" className="btn-secondary">
-                Iniciar sesión
-              </Link>
+              {!isAuthenticated && (
+                <Link to="/login" className="btn-secondary">
+                  Iniciar sesión
+                </Link>
+              )}
             </>
           )}
         </div>

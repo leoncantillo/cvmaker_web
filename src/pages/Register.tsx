@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import LegalConsent from '../components/LegalConsent';
 import { FREE_ACCOUNT_DAYS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
+import { useWakeServer } from '../context/useWakeServer';
 import { ApiError } from '../services/api/client';
 import { readGuestCV } from '../services/guestCv';
 
@@ -15,6 +16,7 @@ export default function Register(): ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { register } = useAuth();
+  useWakeServer();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {

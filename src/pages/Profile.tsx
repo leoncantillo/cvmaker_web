@@ -14,6 +14,7 @@ import {
   faFloppyDisk,
   faCamera,
 } from '@fortawesome/free-solid-svg-icons';
+import DeleteAccount from '../components/DeleteAccount';
 import ItemUrlField from '../components/ItemUrlField';
 import LanguageFields from '../components/LanguageFields';
 import PeriodFields from '../components/PeriodFields';
@@ -1118,6 +1119,8 @@ export default function ProfilePage(): ReactElement {
           <span>{isSaving ? 'Guardando Cambios...' : 'Guardar Todos los Cambios'}</span>
         </button>
       </div>
+
+      <DeleteAccount />
     </div>
   );
 }

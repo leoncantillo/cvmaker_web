@@ -167,6 +167,10 @@ export class ApiClient {
     return this.get<UserResponse>('/api/auth/me');
   }
 
+  deleteAccount(password: string): Promise<{ success: boolean }> {
+    return this.delete<{ success: boolean }>('/api/auth/me', { body: JSON.stringify({ password }) });
+  }
+
   getProfile(): Promise<ProfileResponse> {
     return this.get<ProfileResponse>('/api/profile');
   }

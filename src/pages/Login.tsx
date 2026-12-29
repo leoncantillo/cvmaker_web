@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useWakeServer } from '../context/useWakeServer';
 import { ApiError } from '../services/api/client';
@@ -14,6 +14,7 @@ export default function Login(): ReactElement {
   const { login } = useAuth();
   useWakeServer();
   const navigate = useNavigate();
+  const { state } = useLocation() as { state: { isAccountDeleted?: boolean } | null };
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
@@ -38,6 +39,9 @@ export default function Login(): ReactElement {
   return (
     <div className="auth-card">
       <h2>Iniciar Sesión</h2>
+      {state?.isAccountDeleted && (
+        <p className="status-banner success" role="status">Tu cuenta y tus datos se eliminaron.</p>
+      )}
       {error && <div className="error-banner">{error}</div>}
       <form onSubmit={(e) => { void handleSubmit(e); }} className="auth-form">
         <div className="form-group">

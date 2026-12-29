@@ -11,10 +11,20 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children, allowGuest = false }: ProtectedRouteProps): ReactElement {
   const { id } = useParams();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, isUnreachable, retry } = useAuth();
 
   if (isLoading) {
-    return <div className="loading-spinner">Cargando sesión...</div>;
+    return <div className="loading-banner">Cargando sesión...</div>;
+  }
+
+  // Otherwise the person would look signed out, or see the CV of this browser instead of theirs
+  if (isUnreachable) {
+    return (
+      <div className="error-banner" role="alert">
+        <span>No se pudo cargar tu cuenta. Tu sesión sigue abierta.</span>
+        <button type="button" className="btn-secondary" onClick={retry}>Reintentar</button>
+      </div>
+    );
   }
 
   if (isAuthenticated && id === GUEST_CV_ID) {

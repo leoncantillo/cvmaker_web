@@ -38,3 +38,24 @@
 .error-banner {
   color: var(--color-danger);
 }
+
+.slow-server {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  // Above the editor, below the dialogs
+  z-index: 950;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+
+  p {
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    background: #fffbeb;
+    color: #92400e;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+  }
+}

@@ -20,6 +20,7 @@ import type {
   UserResponse,
 } from './types';
 import type { CVContent } from '../guestCv';
+import { trackRequest } from '../slowRequests';
 
 export class ApiError extends Error {
   constructor(
@@ -68,7 +69,7 @@ async function readApiError(response: Response): Promise<ApiError> {
 
   return new ApiError(
     `HTTP_${response.status}`,
-    `Request failed with status ${response.status}.`,
+    'El servidor no pudo responder. Inténtalo de nuevo en un momento.',
     response.status,
   );
 }
@@ -85,6 +86,15 @@ export class ApiClient {
   }
 
   async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    const finish = trackRequest();
+    try {
+      return await this.send<T>(path, options);
+    } finally {
+      finish();
+    }
+  }
+
+  private async send<T>(path: string, options: RequestInit): Promise<T> {
     let response: Response;
 
     const headers: Record<string, string> = {};
@@ -106,7 +116,7 @@ export class ApiClient {
         },
       });
     } catch {
-      throw new ApiError('NETWORK_ERROR', 'Unable to reach the API.', 0);
+      throw new ApiError('NETWORK_ERROR', 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.', 0);
     }
 
     if (!response.ok) {
@@ -140,8 +150,9 @@ export class ApiClient {
     return this.request<T>(path, { ...options, method: 'DELETE' });
   }
 
+  /** Not through request(): nobody is waiting for this answer, so it never shows the slow notice. */
   checkHealth(): Promise<HealthResponse> {
-    return this.get<HealthResponse>('/api/health');
+    return this.send<HealthResponse>('/api/health', { method: 'GET' });
   }
 
   register(credentials: { email: string; password: string }): Promise<AuthResponse> {

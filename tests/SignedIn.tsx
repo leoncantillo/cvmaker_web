@@ -14,6 +14,8 @@ export default function SignedIn({ children, plan = LIFETIME }: { children: Reac
         token: 'token',
         isAuthenticated: true,
         isLoading: false,
+        isUnreachable: false,
+        retry: () => undefined,
         login: unused,
         register: unused,
         logout: () => undefined,

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { useWakeServer } from '../context/useWakeServer';
 import { ApiError } from '../services/api/client';
 import { readGuestCV } from '../services/guestCv';
 
@@ -11,6 +12,7 @@ export default function Login(): ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { login } = useAuth();
+  useWakeServer();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {

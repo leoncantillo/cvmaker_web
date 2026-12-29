@@ -16,6 +16,8 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(() => readStorage(TOKEN_STORAGE_KEY));
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isUnreachable, setIsUnreachable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -39,8 +41,9 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
         }
       } catch (err) {
         if (isMounted) {
-          // If the API cannot answer now, the session is kept for the next visit
+          // If the API cannot answer now, the session is kept to try again
           if (err instanceof ApiError && err.status === 401) removeStorage(TOKEN_STORAGE_KEY);
+          else setIsUnreachable(true);
           apiClient.setAuthToken(null);
           setUser(null);
           setToken(null);
@@ -57,6 +60,12 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     return () => {
       isMounted = false;
     };
+  }, [attempt]);
+
+  const retry = useCallback((): void => {
+    setIsUnreachable(false);
+    setIsLoading(true);
+    setAttempt((current) => current + 1);
   }, []);
 
   const login = async (email: string, password: string): Promise<void> => {
@@ -65,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     apiClient.setAuthToken(response.token);
     setUser(response.user);
     setToken(response.token);
+    setIsUnreachable(false);
   };
 
   const register = async (email: string, password: string): Promise<void> => {
@@ -73,9 +83,11 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     apiClient.setAuthToken(response.token);
     setUser(response.user);
     setToken(response.token);
+    setIsUnreachable(false);
   };
 
   const logout = (): void => {
+    setIsUnreachable(false);
     removeStorage(TOKEN_STORAGE_KEY);
     apiClient.setAuthToken(null);
     setUser(null);
@@ -91,6 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     token,
     isAuthenticated: Boolean(user && token),
     isLoading,
+    isUnreachable,
+    retry,
     login,
     register,
     logout,

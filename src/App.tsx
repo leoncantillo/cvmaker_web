@@ -11,6 +11,7 @@ import Footer from './components/Footer';
 import Layout from './components/Layout';
 import Navbar from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import SlowServerNotice from './components/SlowServerNotice';
 import { AuthProvider } from './context/AuthContext';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -44,6 +45,7 @@ function RootLayout(): ReactElement {
         </Suspense>
       </main>
       {!isEditor && <Footer />}
+      <SlowServerNotice />
     </Layout>
   );
 }

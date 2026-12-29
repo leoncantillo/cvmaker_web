@@ -1,27 +1,28 @@
 import { useState, type ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import LegalConsent from '../components/LegalConsent';
-import { describePlan, formatPrice, FREE_ACCOUNT_DAYS } from '../config/plans';
+import { DAYS_WITHOUT_PREMIUM, describePlan, formatPrice, MAX_CVS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { useProducts } from '../context/useProducts';
 import { startCheckout } from '../services/checkout';
+import { GUEST_CV_DAYS } from '../services/guestCv';
 import { readError } from '../services/readError';
 import '../styles/Premium.scss';
 
 const COMPARISON = [
-  ['Hojas de vida', 'Una', 'Todas las que quieras'],
+  ['Hojas de vida', 'Una', `Hasta ${MAX_CVS}`],
+  ['Dónde se guardan', 'Solo en tu navegador', 'En tu cuenta, para abrirlas en cualquier equipo'],
+  ['Enlace personal para compartir', 'No', 'Sí, con el final que elijas, como ana-ruiz'],
   ['Descargar en PDF', 'Puede pedir ver anuncios', 'Sin anuncios'],
-  ['Compartir con un enlace', 'Sí', 'Sí'],
-  ['Final del enlace', 'Un código, como cv-8f3a2c1b', 'El que elijas, como ana-ruiz'],
-  ['Anuncios en tu página', 'Puede tener', 'Nunca'],
-  ['Se borra', `Tras ${FREE_ACCOUNT_DAYS} días sin uso ni visitas`, 'No, mientras seas premium'],
+  ['Se borra', `Tras ${GUEST_CV_DAYS} días sin abrir CVmaker`, 'No, mientras seas premium'],
 ] as const;
 
 const OFFERS = [
   {
     product: 'pass',
     name: 'Pase de 30 días',
-    detail: 'Un solo pago, sin renovación automática. Si compras otro antes de que termine, los días se suman.',
+    detail: 'Un solo pago, sin renovación automática. Si compras otro antes de que termine, los días se suman. ' +
+      `Al terminar, tu enlace deja de funcionar y tu cuenta se borra a los ${DAYS_WITHOUT_PREMIUM} días.`,
   },
   {
     product: 'lifetime',
@@ -51,7 +52,7 @@ export default function PremiumPage(): ReactElement {
   return (
     <section className="premium-page">
       <h2>CVmaker Premium</h2>
-      <p>Crea una hoja de vida para cada oferta y descárgalas sin anuncios.</p>
+      <p>Guarda tus hojas de vida en tu cuenta y compártelas con tu enlace personal.</p>
       {user?.plan.isPremium && <p className="status-banner success">Tu plan: {describePlan(user.plan)}.</p>}
 
       <div className="premium-table">
@@ -59,7 +60,7 @@ export default function PremiumPage(): ReactElement {
           <thead>
             <tr>
               <th scope="col">Qué incluye</th>
-              <th scope="col">Cuenta gratis</th>
+              <th scope="col">Sin cuenta</th>
               <th scope="col">Premium</th>
             </tr>
           </thead>
@@ -101,7 +102,7 @@ export default function PremiumPage(): ReactElement {
                         {isPaying ? 'Abriendo el pago...' : 'Comprar'}
                       </button>
                     ) : (
-                      <Link to="/register" className="button btn-primary">Crear cuenta para comprar</Link>
+                      <Link to="/register" className="btn-primary">Crear cuenta para comprar</Link>
                     )}
                   </article>
                 ))}

@@ -11,7 +11,8 @@ import {
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 import ImportGuestCV from '../components/ImportGuestCV';
-import { canCreateCV, describePlan, FREE_ACCOUNT_DAYS, isAboutToExpire } from '../config/plans';
+import NoPremiumNotice from '../components/NoPremiumNotice';
+import { describePlan, isAboutToExpire, MAX_CVS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { useCVStore } from '../context/useCVStore';
 import { downloadCopy, readCopy } from '../services/cvCopy';
@@ -30,7 +31,7 @@ export default function Dashboard(): ReactElement {
   const navigate = useNavigate();
   const { store, isGuest } = useCVStore();
   const { user } = useAuth();
-  const canCreate = canCreateCV(user?.plan, cvs.length);
+  const canCreate = cvs.length < (isGuest ? 1 : MAX_CVS);
 
   const loadCvs = useCallback(async (): Promise<void> => {
     try {
@@ -139,10 +140,9 @@ export default function Dashboard(): ReactElement {
         <div>
           <h2>{isGuest ? 'Mi Currículum' : 'Mis Currículums'}</h2>
           <p className="subtitle">
-            {isGuest && 'Créalo sin registrarte.'}
-            {!isGuest && user?.plan.isPremium && 'Crea, edita y gestiona múltiples versiones de tu CV.'}
-            {!isGuest && !user?.plan.isPremium &&
-              `Tu cuenta gratis incluye un CV. Se borra tras ${FREE_ACCOUNT_DAYS} días sin entrar ni recibir visitas en su página.`}
+            {isGuest
+              ? 'Créalo sin registrarte y descárgalo en PDF.'
+              : `Tienes ${cvs.length} de ${MAX_CVS} CVs.${canCreate ? '' : ' Elimina uno para crear otro.'}`}
           </p>
         </div>
         {canCreate && <button
@@ -154,12 +154,11 @@ export default function Dashboard(): ReactElement {
           <FontAwesomeIcon icon={isCreating ? faSpinner : faPlus} spin={isCreating} />
           <span>{isCreating ? 'Creando CV...' : 'Crear Nuevo CV'}</span>
         </button>}
-        {!canCreate && !isGuest && <Link to="/premium" className="button btn-secondary">Crear más CVs con premium</Link>}
       </div>
 
       {user && isAboutToExpire(user.plan) && (
         <p className="status-banner warning">
-          {describePlan(user.plan)}. Después conservarás tus CVs, pero no podrás crear más.{' '}
+          {describePlan(user.plan)}. Después tus enlaces dejarán de funcionar y no podrás editar tus CVs.{' '}
           <Link to="/premium">Ampliar premium</Link>
         </p>
       )}
@@ -169,6 +168,8 @@ export default function Dashboard(): ReactElement {
           {statusMessage.text}
         </div>
       )}
+
+      {user && isGuest && <NoPremiumNotice plan={user.plan} />}
 
       {isGuest ? (
         <section className="guest-notice" aria-label="Dónde se guarda tu CV">
@@ -191,13 +192,11 @@ export default function Dashboard(): ReactElement {
                 onChange={(e) => { void handleOpenCopy(e); }}
               />
             </label>
-            <Link to="/register" className="button btn-secondary btn-sm">Guardarlo en una cuenta gratis</Link>
+            {!user && <Link to="/premium" className="button btn-secondary btn-sm">Guardarlo en una cuenta premium</Link>}
           </div>
         </section>
       ) : (
         <ImportGuestCV
-          cvs={cvs}
-          canCreate={canCreate}
           onImported={(title) => {
             setStatusMessage({ type: 'success', text: `«${title}» ya está en tu cuenta.` });
             void loadCvs();
@@ -261,7 +260,7 @@ export default function Dashboard(): ReactElement {
                   <FontAwesomeIcon icon={faGaugeHigh} />
                   <span>Analizar ATS</span>
                 </button>
-                {canCreate && <button
+                {!isGuest && canCreate && <button
                   type="button"
                   onClick={() => { void handleDuplicateCV(item.id); }}
                   className="btn-secondary btn-sm"

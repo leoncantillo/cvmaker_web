@@ -51,7 +51,7 @@ import {
   type CVDesignCustomization,
 } from '../config/cv_design';
 import { useUnsavedChanges } from '../context/useUnsavedChanges';
-import AccountRequiredModal from '../components/AccountRequiredModal';
+import PremiumRequiredModal from '../components/PremiumRequiredModal';
 import CVPreviewSheet from '../components/CVPreviewSheet';
 import DownloadModal from '../components/DownloadModal';
 import ItemUrlField from '../components/ItemUrlField';
@@ -466,7 +466,7 @@ export default function CVEditor(): ReactElement {
                 >
                   Descargar copia
                 </button>
-                <Link to="/register" className="button btn-secondary btn-sm">Guardarlo en una cuenta gratis</Link>
+                <Link to="/premium" className="button btn-secondary btn-sm">Guardarlo en una cuenta premium</Link>
               </div>
             </section>
           )}
@@ -1551,17 +1551,12 @@ export default function CVEditor(): ReactElement {
 
       {isDownloadOpen && (
         <DownloadModal
-          cvId={isGuest ? undefined : id}
           onReady={openPdf}
-          onShare={() => {
-            setIsDownloadOpen(false);
-            setIsShareOpen(true);
-          }}
           onClose={closeDownload}
         />
       )}
 
-      {isShareOpen && isGuest && <AccountRequiredModal onClose={() => setIsShareOpen(false)} />}
+      {isShareOpen && isGuest && <PremiumRequiredModal onClose={() => setIsShareOpen(false)} />}
 
       {isShareOpen && !isGuest && id && (
         <ShareModal

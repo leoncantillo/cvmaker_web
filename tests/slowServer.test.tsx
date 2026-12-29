@@ -5,7 +5,7 @@ import SlowServerNotice from '../src/components/SlowServerNotice';
 import { AuthProvider } from '../src/context/AuthContext';
 import Login from '../src/pages/Login';
 import { apiClient, ApiError } from '../src/services/api/client';
-import { FREE } from './plans';
+import { NO_PREMIUM } from './plans';
 import TestRouter from './TestRouter';
 
 const wait = (ms: number): Promise<void> => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
@@ -50,7 +50,7 @@ describe('a server that takes long to answer', () => {
     localStorage.setItem('cvmaker_token', 'token');
     vi.spyOn(apiClient, 'getMe')
       .mockRejectedValueOnce(new ApiError('NETWORK_ERROR', 'Sin conexión', 0))
-      .mockResolvedValueOnce({ user: { id: 'u', email: 'a@example.com', plan: FREE } });
+      .mockResolvedValueOnce({ user: { id: 'u', email: 'a@example.com', plan: NO_PREMIUM } });
     render(
       <AuthProvider>
         <TestRouter><ProtectedRoute allowGuest><p>Mis datos</p></ProtectedRoute></TestRouter>

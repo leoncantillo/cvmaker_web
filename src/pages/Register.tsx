@@ -1,11 +1,10 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import LegalConsent from '../components/LegalConsent';
-import { FREE_ACCOUNT_DAYS } from '../config/plans';
+import { DAYS_WITHOUT_PREMIUM } from '../config/plans';
 import { useAuth } from '../context/useAuth';
-import { useWakeServer } from '../context/useWakeServer';
+import { useProducts } from '../context/useProducts';
 import { ApiError } from '../services/api/client';
-import { readGuestCV } from '../services/guestCv';
 
 export default function Register(): ReactElement {
   const [email, setEmail] = useState('');
@@ -16,7 +15,7 @@ export default function Register(): ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { register } = useAuth();
-  useWakeServer();
+  const { products, hasFailed } = useProducts();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {
@@ -37,8 +36,7 @@ export default function Register(): ReactElement {
 
     try {
       await register(email, password);
-      // There the CV made without an account can be moved to it
-      void navigate(readGuestCV() ? '/cvs' : '/profile');
+      void navigate('/premium');
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -49,6 +47,29 @@ export default function Register(): ReactElement {
       setIsSubmitting(false);
     }
   };
+
+  // The API refuses new accounts while premium is not for sale
+  if (!hasFailed && !products?.isAvailable) {
+    return (
+      <div className="auth-card">
+        <h2>Crear Cuenta</h2>
+        {products === null ? (
+          <p role="status">Cargando...</p>
+        ) : (
+          <>
+            <p>
+              Las cuentas son para premium, que estará a la venta pronto. Mientras tanto, puedes crear tu CV y
+              descargarlo en PDF sin registrarte.
+            </p>
+            <Link to="/cvs" className="btn-primary">Ir a mi CV</Link>
+          </>
+        )}
+        <p className="auth-switch">
+          ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-card">
@@ -92,8 +113,8 @@ export default function Register(): ReactElement {
         </div>
 
         <p className="auth-note">
-          La cuenta gratis guarda un CV y te permite compartirlo. Se borra tras {FREE_ACCOUNT_DAYS} días sin que
-          entres ni reciba visitas.
+          La cuenta es para usar premium, que eliges y pagas en el paso siguiente. Si no lo compras, se borra a los{' '}
+          {DAYS_WITHOUT_PREMIUM} días. Para crear un CV y descargarlo no la necesitas.
         </p>
 
         <LegalConsent isAccepted={hasAccepted} onChange={setHasAccepted} />

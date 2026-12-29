@@ -1,4 +1,7 @@
+import { resolvePhotoUrl } from '../config/photos';
+import { apiClient } from './api/client';
 import { readContent, type CVContent } from './guestCv';
+import { readAsDataUrl } from './readAsDataUrl';
 
 const COPY_FORMAT = 'cvmaker';
 const MAX_COPY_BYTES = 3 * 1024 * 1024;
@@ -17,6 +20,19 @@ export function downloadCopy({ title, template, layout, design, personalInfo, se
   link.click();
   // Some browsers start the download after this function ends
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** The copy carries the photo inside, because the one in the account will be deleted. */
+export async function downloadAccountCopy(id: string): Promise<void> {
+  const { cv } = await apiClient.getCV(id);
+  const address = resolvePhotoUrl(cv.personalInfo.photoUrl);
+  let photoUrl: string | null = null;
+  if (address) {
+    const response = await fetch(address);
+    if (response.ok) photoUrl = await readAsDataUrl(await response.blob());
+    else if (response.status !== 404) throw new Error('The photo could not be read');
+  }
+  downloadCopy({ ...cv, personalInfo: { ...cv.personalInfo, photoUrl } });
 }
 
 /** Returns null when the file is not a copy made with downloadCopy. */

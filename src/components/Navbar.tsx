@@ -9,7 +9,7 @@ import {
   faCircleUser,
   faRightFromBracket,
   faArrowRightToBracket,
-  faUserPlus,
+  faCrown,
   faSun,
   faMoon,
 } from '@fortawesome/free-solid-svg-icons';
@@ -46,7 +46,7 @@ function Navbar(): ReactElement {
             <li>
               <Link to="/cvs">
                 <FontAwesomeIcon icon={faFolderOpen} />
-                <span>Mis CVs</span>
+                <span>{user?.plan.isPremium ? 'Mis CVs' : 'Mi CV'}</span>
               </Link>
             </li>
             <li>
@@ -58,7 +58,7 @@ function Navbar(): ReactElement {
             <li>
               <Link to="/profile">
                 <FontAwesomeIcon icon={faUser} />
-                <span>Mi Perfil</span>
+                <span>{user?.plan.isPremium ? 'Mi Perfil' : 'Mi cuenta'}</span>
               </Link>
             </li>
             <li className="user-badge" title={user?.email}>
@@ -104,9 +104,9 @@ function Navbar(): ReactElement {
               </Link>
             </li>
             <li>
-              <Link to="/register" className="btn-nav-register">
-                <FontAwesomeIcon icon={faUserPlus} />
-                <span>Crear Cuenta</span>
+              <Link to="/premium" className="btn-nav-register">
+                <FontAwesomeIcon icon={faCrown} />
+                <span>Premium</span>
               </Link>
             </li>
             <li>

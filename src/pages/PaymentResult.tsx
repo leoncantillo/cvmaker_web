@@ -104,12 +104,12 @@ export default function PaymentResultPage(): ReactElement {
           <button type="button" className="btn-primary" onClick={handleRetry}>Comprobar de nuevo</button>
         )}
         {payment?.product === 'download' && payment.cvId && isFinished && (
-          <Link to={`/cvs/${payment.cvId}`} className="button btn-primary">
+          <Link to={`/cvs/${payment.cvId}`} className="btn-primary">
             {isApproved ? 'Ir a mi CV y descargar' : 'Volver a mi CV'}
           </Link>
         )}
         {isFinished && !isApproved && (payment.product === 'pass' || payment.product === 'lifetime') && (
-          <Link to="/premium" className="button btn-primary">Volver a premium</Link>
+          <Link to="/premium" className="btn-primary">Volver a premium</Link>
         )}
         <Link to="/cvs" className="button btn-secondary">Mis hojas de vida</Link>
       </div>

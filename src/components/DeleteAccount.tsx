@@ -47,7 +47,7 @@ export default function DeleteAccount(): ReactElement {
       ) : (
         <form onSubmit={(e) => { void handleSubmit(e); }}>
           <p>
-            Se borrarán para siempre tu perfil, tus fotos y todos tus CVs. Los enlaces que compartiste dejarán de
+            Se borrarán para siempre tu perfil, tus fotos y los CVs de tu cuenta. Los enlaces que compartiste dejarán de
             funcionar.{user?.plan.isPremium && <strong> También perderás tu premium.</strong>}
           </p>
           <div className="form-group">

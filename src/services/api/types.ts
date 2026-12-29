@@ -20,8 +20,6 @@ export interface Plan {
   isPremium: boolean;
   isLifetime: boolean;
   premiumUntil: string | null;
-  /** null means unlimited */
-  cvLimit: number | null;
 }
 
 export interface User {
@@ -229,8 +227,6 @@ export interface PublicCV {
   design?: CVDesignCustomization | null;
   /** Contact details are requested apart, when the visitor asks for them. */
   hasContact: boolean;
-  /** Pages of premium accounts carry no ads. */
-  showAds: boolean;
   personalInfo: Pick<Partial<CVPersonalInfo>, 'fullName' | 'headline' | 'location' | 'photoUrl' | 'links'>;
   sections: Pick<CVSection, 'id' | 'type' | 'title' | 'content' | 'items'>[];
 }
@@ -268,8 +264,8 @@ export interface PurchaseRequest {
   product: Product;
   /** Only for a coffee */
   amount?: number;
-  cvId?: string | undefined;
-  guestCode?: string | undefined;
+  /** Only for a download */
+  guestCode?: string;
 }
 
 export interface PurchaseResponse {

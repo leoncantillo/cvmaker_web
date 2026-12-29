@@ -6,7 +6,7 @@ import Register from '../src/pages/Register';
 import ProfilePage from '../src/pages/Profile';
 import TestRouter from './TestRouter';
 import { apiClient } from '../src/services/api/client';
-import { FREE } from './plans';
+import { LIFETIME } from './plans';
 
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async () => {
@@ -29,7 +29,7 @@ describe('Frontend Auth & Profile UI', () => {
 
   it('renders Login form and handles submission', async () => {
     const loginSpy = vi.spyOn(apiClient, 'login').mockResolvedValueOnce({
-      user: { id: 'u-1', email: 'test@example.com', plan: FREE },
+      user: { id: 'u-1', email: 'test@example.com', plan: LIFETIME },
       token: 'mock-jwt-token',
     });
 
@@ -62,7 +62,8 @@ describe('Frontend Auth & Profile UI', () => {
     });
   });
 
-  it('validates password length and match in Register form', () => {
+  it('validates password length and match in Register form', async () => {
+    vi.spyOn(apiClient, 'getProducts').mockResolvedValue({ isAvailable: true, prices: { download: 1, pass: 1, lifetime: 1 }, coffee: [] });
     render(
       <AuthProvider>
         <TestRouter>
@@ -71,7 +72,7 @@ describe('Frontend Auth & Profile UI', () => {
       </AuthProvider>,
     );
 
-    fireEvent.change(screen.getByLabelText(/correo electrónico/i), {
+    fireEvent.change(await screen.findByLabelText(/correo electrónico/i), {
       target: { value: 'new@example.com' },
     });
     fireEvent.change(screen.getByLabelText(/^contraseña/i), {

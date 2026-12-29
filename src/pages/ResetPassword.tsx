@@ -36,7 +36,7 @@ export default function ResetPassword(): ReactElement {
       {isDone ? (
         <>
           <p role="status">Tu contraseña cambió. Cerramos las sesiones que estaban abiertas.</p>
-          <Link to="/login" className="button btn-primary">Iniciar sesión</Link>
+          <Link to="/login" className="btn-primary">Iniciar sesión</Link>
         </>
       ) : (
         <>

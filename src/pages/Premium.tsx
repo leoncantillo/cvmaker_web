@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import LegalConsent from '../components/LegalConsent';
-import { DAYS_WITHOUT_PREMIUM, describePlan, formatPrice } from '../config/plans';
+import { DAYS_WITHOUT_PREMIUM, describePlan, formatPrice, MAX_CVS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { useProducts } from '../context/useProducts';
 import { startCheckout } from '../services/checkout';
@@ -10,7 +10,7 @@ import { readError } from '../services/readError';
 import '../styles/Premium.scss';
 
 const COMPARISON = [
-  ['Hojas de vida', 'Una', 'Todas las que quieras'],
+  ['Hojas de vida', 'Una', `Hasta ${MAX_CVS}`],
   ['Dónde se guardan', 'Solo en tu navegador', 'En tu cuenta, para abrirlas en cualquier equipo'],
   ['Enlace personal para compartir', 'No', 'Sí, con el final que elijas, como ana-ruiz'],
   ['Descargar en PDF', 'Puede pedir ver anuncios', 'Sin anuncios'],

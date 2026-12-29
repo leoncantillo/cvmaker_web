@@ -102,6 +102,20 @@ describe('account without premium', () => {
     expect(await visit(LIFETIME, '/cvs/local')).toBe('/cvs');
   });
 
+  it('offers no more CVs to a premium account that has six', async () => {
+    const cvs = (count: number) => ({ cvs: Array.from({ length: count }, (_, i) => ({ ...stored, id: `cv-${i}` })) });
+    const list = vi.spyOn(apiClient, 'listCVs').mockResolvedValue(cvs(5));
+    openAs(LIFETIME, '/cvs');
+    expect(await screen.findByText('Tienes 5 de 6 CVs.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear Nuevo CV' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Duplicar' })).toHaveLength(5);
+    cleanup();
+    list.mockResolvedValue(cvs(6));
+    openAs(LIFETIME, '/cvs');
+    expect(await screen.findByText('Tienes 6 de 6 CVs. Elimina uno para crear otro.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Crear Nuevo CV|Duplicar/ })).not.toBeInTheDocument();
+  });
+
   it('can still be deleted by its owner', async () => {
     openAs(NO_PREMIUM, '/profile');
     expect(await screen.findByText(/aún no tiene premium/)).toBeInTheDocument();

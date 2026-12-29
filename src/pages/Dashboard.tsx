@@ -12,7 +12,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import ImportGuestCV from '../components/ImportGuestCV';
 import NoPremiumNotice from '../components/NoPremiumNotice';
-import { describePlan, isAboutToExpire } from '../config/plans';
+import { describePlan, isAboutToExpire, MAX_CVS } from '../config/plans';
 import { useAuth } from '../context/useAuth';
 import { useCVStore } from '../context/useCVStore';
 import { downloadCopy, readCopy } from '../services/cvCopy';
@@ -31,7 +31,7 @@ export default function Dashboard(): ReactElement {
   const navigate = useNavigate();
   const { store, isGuest } = useCVStore();
   const { user } = useAuth();
-  const canCreate = !isGuest || cvs.length === 0;
+  const canCreate = cvs.length < (isGuest ? 1 : MAX_CVS);
 
   const loadCvs = useCallback(async (): Promise<void> => {
     try {
@@ -142,7 +142,7 @@ export default function Dashboard(): ReactElement {
           <p className="subtitle">
             {isGuest
               ? 'Créalo sin registrarte y descárgalo en PDF.'
-              : 'Crea, edita y gestiona múltiples versiones de tu CV.'}
+              : `Tienes ${cvs.length} de ${MAX_CVS} CVs.${canCreate ? '' : ' Elimina uno para crear otro.'}`}
           </p>
         </div>
         {canCreate && <button
@@ -260,7 +260,7 @@ export default function Dashboard(): ReactElement {
                   <FontAwesomeIcon icon={faGaugeHigh} />
                   <span>Analizar ATS</span>
                 </button>
-                {!isGuest && <button
+                {!isGuest && canCreate && <button
                   type="button"
                   onClick={() => { void handleDuplicateCV(item.id); }}
                   className="btn-secondary btn-sm"

@@ -2,6 +2,9 @@ import type { Plan } from '../services/api/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** CVs a premium account can have. The API decides it. */
+export const MAX_CVS = 6;
+
 /** An account without premium is deleted after these days. The API decides it. */
 export const DAYS_WITHOUT_PREMIUM = 60;
 
